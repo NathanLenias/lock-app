@@ -630,6 +630,10 @@
     <string name="nfc_write_interrupted">Yazma kesildi. Yeniden denemek için etiketi telefona sabit şekilde tutun.</string>
     <string name="nfc_write_protected_title">Etiket yazmaya karşı korumalı</string>
     <string name="nfc_write_protected_body">Bu etiket Lock\'un verilerini saklayamıyor, bu yüzden yalnızca uygulama açıkken çalışır. Yine de eşleştirildi.</string>
+    <string name="nfc_classic_foreground_title">Telefonunuz bu karta yazamıyor</string>
+    <string name="nfc_classic_foreground_body">Bu bir MIFARE Classic kart ve telefonunuz bu karta yazamıyor. Kart eşleştirildi ve Lock açıkken çalışır.</string>
+    <string name="nfc_classic_uid_only_title">Kart eşleştirildi</string>
+    <string name="nfc_classic_uid_only_body">Bu MIFARE Classic kart Lock\'un verilerini saklayamıyor, ancak uygulama kapalıyken de çalışır. Bina kartı veya ulaşım kartı gibi başka MIFARE Classic kartları telefonunuza yaklaştırdığınızda da Lock açılır.</string>
     <string name="nfc_tag_rewrite">Etiketi yeniden yaz</string>
     <string name="nfc_tag_rewrite_waiting">Etiket yeniden yazılıyor…</string>
     <string name="nfc_tag_rewrite_subtitle">%1$s etiketini onay gelene kadar telefonunuzun arkasına tutun.</string>

@@ -103,7 +103,8 @@ fun NfcTagsScreen(
     var showHelp by remember { mutableStateOf(false) }
     var pickerForTag by remember { mutableStateOf<NfcTag?>(null) }
     var rewritingTag by remember { mutableStateOf<NfcTag?>(null) }
-    var showWriteProtectedSheet by remember { mutableStateOf(false) }
+    // Non-null: the tag was paired but can't carry Lock's routing data; explains why.
+    var writeLimitSheet by remember { mutableStateOf<NdefWriteResult?>(null) }
     val writeResult by viewModel.pairingWriteResult.collectAsStateWithLifecycle()
     val writeExhaustedUid by viewModel.pairingWriteExhaustedUid.collectAsStateWithLifecycle()
 
@@ -114,8 +115,8 @@ fun NfcTagsScreen(
             // shows the warning via writeResult).
             if (result.writeResult == NdefWriteResult.TRANSIENT_FAILURE) return@collect
 
-            if (result.writeResult == NdefWriteResult.WRITE_PROTECTED) {
-                showWriteProtectedSheet = true
+            if (result.writeResult != NdefWriteResult.SUCCESS) {
+                writeLimitSheet = result.writeResult
             }
 
             // Repair flow: the tag already exists, we only rewrote its routing data.
@@ -359,11 +360,18 @@ fun NfcTagsScreen(
         TagHelpSheet(onDismiss = { showHelp = false })
     }
 
-    if (showWriteProtectedSheet) {
+    writeLimitSheet?.let { limit ->
+        val (titleRes, bodyRes) = when (limit) {
+            NdefWriteResult.CLASSIC_FOREGROUND_ONLY ->
+                R.string.nfc_classic_foreground_title to R.string.nfc_classic_foreground_body
+            NdefWriteResult.CLASSIC_UID_ONLY ->
+                R.string.nfc_classic_uid_only_title to R.string.nfc_classic_uid_only_body
+            else -> R.string.nfc_write_protected_title to R.string.nfc_write_protected_body
+        }
         LockBottomSheet(
-            onDismiss = { showWriteProtectedSheet = false },
-            title = stringResource(R.string.nfc_write_protected_title),
-            body = stringResource(R.string.nfc_write_protected_body),
+            onDismiss = { writeLimitSheet = null },
+            title = stringResource(titleRes),
+            body = stringResource(bodyRes),
             icon = Icons.Outlined.Lock,
         )
     }

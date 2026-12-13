@@ -63,6 +63,23 @@
             </intent-filter>
         </activity>
 
+        <!-- MIFARE Classic cards paired by UID alone (their keys refused the routing write).
+             Disabled by default: MifareClassicRouting enables it only while such a card is
+             paired, because it also opens Lock for the user's other MIFARE Classic cards. -->
+        <activity-alias
+            android:name=".nfc.MifareClassicEntry"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.nfc.action.TECH_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.action.TECH_DISCOVERED"
+                android:resource="@xml/nfc_tech_mifare_classic" />
+        </activity-alias>
+
         <!-- Accessibility Service -->
         <service
             android:name=".service.AppBlockerService"

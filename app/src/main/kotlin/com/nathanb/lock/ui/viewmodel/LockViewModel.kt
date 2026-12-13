@@ -470,6 +470,13 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 is NfcResult.TagPaired -> {
                     _pairingWriteResult.value = result.writeResult
+                    // UID-only MIFARE Classic: remembered so the background route turns on
+                    // once the tag is really paired; a later successful write drops it.
+                    when (result.writeResult) {
+                        NdefWriteResult.CLASSIC_UID_ONLY -> repository.markClassicUidOnly(result.uid)
+                        NdefWriteResult.SUCCESS -> repository.unmarkClassicUidOnly(result.uid)
+                        else -> Unit
+                    }
                     // A transient failure keeps the pairing screen waiting for a retry:
                     // don't hand the tag over for naming/confirmation yet. After too many
                     // failures in a row, let the UI offer pairing without the write.

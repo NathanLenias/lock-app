@@ -14,12 +14,15 @@ import com.nathanb.lock.data.database.MIGRATION_8_9
 import com.nathanb.lock.data.repository.GardenRepository
 import com.nathanb.lock.data.repository.LockRepository
 import androidx.room.withTransaction
+import com.nathanb.lock.nfc.MifareClassicRouting
 import com.nathanb.lock.schedule.AndroidScheduleEffects
 import com.nathanb.lock.util.DeviceIdentity
 import com.nathanb.lock.schedule.ScheduleManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 class LockApplication : Application() {
@@ -76,5 +79,15 @@ class LockApplication : Application() {
         repository.onSessionEnded = { scheduleManager.evaluateAndRearm() }
         // Startup safety net: covers missed inexact alarms and process death.
         appScope.launch { scheduleManager.evaluateAndRearm() }
+
+        // Background routing for UID-only MIFARE Classic cards follows the paired tags:
+        // covers pairing, removal and backup restore without wiring each screen.
+        appScope.launch {
+            combine(repository.nfcTags, repository.classicUidOnlyTags) { tags, classic ->
+                MifareClassicRouting.shouldEnable(tags.mapTo(HashSet()) { it.uid }, classic)
+            }
+                .distinctUntilChanged()
+                .collect { MifareClassicRouting.apply(this@LockApplication, it) }
+        }
     }
 }

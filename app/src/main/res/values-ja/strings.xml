@@ -615,6 +615,10 @@
     <string name="nfc_write_interrupted">書き込みが中断されました。タグをスマートフォンに当てたまま動かさずに、もう一度お試しください。</string>
     <string name="nfc_write_protected_title">タグは書き込み保護されています</string>
     <string name="nfc_write_protected_body">このタグには Lock のデータを保存できないため、アプリを開いているときにのみ動作します。タグ自体は登録されました。</string>
+    <string name="nfc_classic_foreground_title">このスマートフォンはこのカードに書き込めません</string>
+    <string name="nfc_classic_foreground_body">これは MIFARE Classic カードで、このスマートフォンでは書き込めません。カードは登録され、Lock を開いているときに動作します。</string>
+    <string name="nfc_classic_uid_only_title">カードを登録しました</string>
+    <string name="nfc_classic_uid_only_body">この MIFARE Classic カードには Lock のデータを保存できませんが、アプリを閉じていても動作します。社員証や交通系カードなど、ほかの MIFARE Classic カードをスマートフォンに近づけたときにも Lock が開きます。</string>
     <string name="nfc_tag_rewrite">タグを書き換える</string>
     <string name="nfc_tag_rewrite_waiting">タグを書き換え中…</string>
     <string name="nfc_tag_rewrite_subtitle">確認が表示されるまで、%1$s をスマートフォンの背面に当てたままにしてください。</string>

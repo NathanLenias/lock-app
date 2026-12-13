@@ -7,6 +7,7 @@ import com.nathanb.lock.fake.FakeNfcTagDao
 import com.nathanb.lock.fake.FakeProfileDao
 import com.nathanb.lock.fake.FakeSessionDao
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -173,6 +174,40 @@ class NfcManagerTest {
         repository.addNfcTag("U1", "Tag")
         now += 5_000L
         assertTrue(nfc.handleScan("U1") { NdefWriteResult.SUCCESS } is NfcResult.Started)
+    }
+
+    @Test
+    fun `MIFARE Classic foreground-only result pairs at once`() =
+        assertClassicResultIsTerminal(NdefWriteResult.CLASSIC_FOREGROUND_ONLY)
+
+    @Test
+    fun `MIFARE Classic UID-only result pairs at once`() =
+        assertClassicResultIsTerminal(NdefWriteResult.CLASSIC_UID_ONLY)
+
+    private fun assertClassicResultIsTerminal(outcome: NdefWriteResult) = testScope.runTest {
+        val p = repository.createProfile("Std", listOf("com.a"))
+        nfc.enablePairingMode()
+        nfc.handleScan("C1") { NdefWriteResult.TRANSIENT_FAILURE }
+
+        assertEquals(NfcResult.TagPaired("C1", outcome), nfc.handleScan("C1") { outcome })
+        // Paired at once: no retry loop, failure counter cleared.
+        assertEquals(0, nfc.consecutiveWriteFailures())
+        repository.addNfcTag("C1", "Card", p)
+
+        // The pairing grace period applies, then the card toggles like any tag.
+        assertNull(nfc.handleScan("C1") { NdefWriteResult.SUCCESS })
+        now += PAIRING_GRACE_TEST_MS
+        assertTrue(nfc.handleScan("C1") { NdefWriteResult.SUCCESS } is NfcResult.Started)
+    }
+
+    @Test
+    fun `UID-only marks are remembered and removed`() = testScope.runTest {
+        repository.markClassicUidOnly("C1")
+        repository.markClassicUidOnly("C2")
+        assertEquals(setOf("C1", "C2"), repository.classicUidOnlyTags.first())
+
+        repository.unmarkClassicUidOnly("C1")
+        assertEquals(setOf("C2"), repository.classicUidOnlyTags.first())
     }
 
     @Test

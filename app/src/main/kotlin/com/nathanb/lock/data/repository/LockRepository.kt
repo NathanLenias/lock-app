@@ -91,6 +91,9 @@ class LockRepository(
         val IS_NO_ESCAPE = booleanPreferencesKey("is_no_escape")
         // Schedules (recurring auto-lock windows)
         val SCHEDULED_PACKAGES = stringPreferencesKey("scheduled_packages")
+
+        /** UIDs of MIFARE Classic tags paired without the routing data (see MifareClassicRouting). */
+        val CLASSIC_UID_ONLY_TAGS = stringPreferencesKey("classic_uid_only_tags")
         val SCHEDULED_DOMAINS = stringPreferencesKey("scheduled_domains")
         val IS_SCHEDULE_ORIGIN = booleanPreferencesKey("is_schedule_origin")
         val CONSUMED_WINDOWS = stringPreferencesKey("consumed_windows")
@@ -199,6 +202,14 @@ class LockRepository(
 
     // NFC tags (multi-tag support)
     val nfcTags: Flow<List<NfcTag>> = nfcTagDao.getAll()
+
+    /**
+     * MIFARE Classic tags that refused the routing write and work by UID alone. Not part of
+     * the backup on purpose: another phone may write them fine, re-pairing marks them again.
+     */
+    val classicUidOnlyTags: Flow<Set<String>> = dataStore.data
+        .map { prefs -> decodeStringSet(prefs[Keys.CLASSIC_UID_ONLY_TAGS]) }
+        .distinctUntilChanged()
 
     // Profiles
     val profiles: Flow<List<Profile>> = profileDao.getAll()
@@ -425,6 +436,17 @@ class LockRepository(
 
     suspend fun removeNfcTag(uid: String) {
         nfcTagDao.delete(uid)
+    }
+
+    suspend fun markClassicUidOnly(uid: String) = editClassicUidOnly { it + uid }
+
+    suspend fun unmarkClassicUidOnly(uid: String) = editClassicUidOnly { it - uid }
+
+    private suspend fun editClassicUidOnly(change: (Set<String>) -> Set<String>) {
+        dataStore.edit { prefs ->
+            prefs[Keys.CLASSIC_UID_ONLY_TAGS] =
+                encodeStringSet(change(decodeStringSet(prefs[Keys.CLASSIC_UID_ONLY_TAGS])))
+        }
     }
 
     suspend fun renameNfcTag(uid: String, name: String) {

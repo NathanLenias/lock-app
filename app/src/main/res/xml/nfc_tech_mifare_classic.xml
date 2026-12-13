@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MifareClassic only: reported by NXP controllers, never for bank cards (IsoDep). -->
+<resources>
+    <tech-list>
+        <tech>android.nfc.tech.MifareClassic</tech>
+    </tech-list>
+</resources>

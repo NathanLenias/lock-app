@@ -630,6 +630,10 @@
     <string name="nfc_write_interrupted">Der Schreibvorgang wurde unterbrochen. Halten Sie das Tag ruhig, um es erneut zu versuchen.</string>
     <string name="nfc_write_protected_title">Tag ist schreibgeschützt</string>
     <string name="nfc_write_protected_body">Dieses Tag kann die Daten von Lock nicht speichern und funktioniert daher nur bei geöffneter App. Es wurde dennoch verknüpft.</string>
+    <string name="nfc_classic_foreground_title">Ihr Telefon kann diese Karte nicht beschreiben</string>
+    <string name="nfc_classic_foreground_body">Dies ist eine MIFARE-Classic-Karte, die Ihr Telefon nicht beschreiben kann. Sie wurde verknüpft und funktioniert, solange Lock geöffnet ist.</string>
+    <string name="nfc_classic_uid_only_title">Karte verknüpft</string>
+    <string name="nfc_classic_uid_only_body">Diese MIFARE-Classic-Karte kann die Daten von Lock nicht speichern, funktioniert aber auch bei geschlossener App. Lock öffnet sich auch, wenn Sie andere MIFARE-Classic-Karten an Ihr Telefon halten, etwa einen Gebäudeausweis oder eine Fahrkarte.</string>
     <string name="nfc_tag_rewrite">Tag neu beschreiben</string>
     <string name="nfc_tag_rewrite_waiting">Tag wird neu beschrieben…</string>
     <string name="nfc_tag_rewrite_subtitle">Halten Sie %1$s an die Rückseite des Telefons, bis die Bestätigung erscheint.</string>

@@ -5,8 +5,10 @@ import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.nfc.tech.MifareClassic
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
+import android.nfc.tech.NfcA
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -25,9 +27,39 @@ enum class NdefWriteResult {
     /** Contact lost mid-write (tag moved too soon). Recontact retries automatically. */
     TRANSIENT_FAILURE,
 
-    /** Tag is write-protected or not NDEF-capable: writing will never succeed. */
+    /** Tag is write-protected, too small, or not NDEF-capable: works while Lock is open. */
     WRITE_PROTECTED,
+
+    /**
+     * MIFARE Classic on a phone whose NFC controller can't speak it (no NXP chip): the UID
+     * is readable, the content isn't. Works while Lock is open.
+     */
+    CLASSIC_FOREGROUND_ONLY,
+
+    /**
+     * MIFARE Classic the phone could talk to but that refused the write (keys changed by its
+     * previous use). Paired by UID; works with the app closed through [MifareClassicRouting].
+     */
+    CLASSIC_UID_ONLY,
 }
+
+/** Which routing message fits on a tag. */
+internal enum class MessageChoice { FULL, MIME_ONLY }
+
+/** Full message if it fits in [maxSize] bytes, else the MIME record alone, else null. */
+internal fun pickMessage(maxSize: Int, fullSize: Int, mimeOnlySize: Int): MessageChoice? = when {
+    maxSize >= fullSize -> MessageChoice.FULL
+    maxSize >= mimeOnlySize -> MessageChoice.MIME_ONLY
+    else -> null
+}
+
+/**
+ * MIFARE Classic SAK values (ISO 14443-3A select acknowledge), readable on every phone even
+ * when the controller can't speak MIFARE Classic: Mini, 1K, 4K, and Infineon 1K.
+ */
+internal fun isMifareClassicSak(sak: Int): Boolean = sak in MIFARE_CLASSIC_SAKS
+
+private val MIFARE_CLASSIC_SAKS = setOf(0x09, 0x08, 0x18, 0x88)
 
 sealed interface NfcResult {
     /**
@@ -297,49 +329,137 @@ class NfcManager(
      * Write NDEF message to tag so it's routed via NDEF_DISCOVERED (highest priority)
      * instead of TAG_DISCOVERED (lowest priority, causes dual-task bug).
      *
-     * The message contains:
-     * 1. A custom MIME record (application/vnd.lock.toggle) — used by Android for intent routing
-     * 2. An Android Application Record (AAR) — forces Android to launch Lock specifically
+     * The full message contains:
+     * 1. A custom MIME record (application/vnd.lock.toggle): the manifest filter routes on it
+     * 2. An Android Application Record (AAR): pins the message to Lock, extra safety only
+     *
+     * The full message takes ~71 bytes on the tag. Smaller tags (Ultralight EV1 48-byte) get
+     * the MIME record alone (~37 bytes), which still routes to Lock with the app closed.
+     *
+     * MIFARE Classic cards are handled apart: a phone whose NFC controller can't speak
+     * MIFARE Classic can't write them at all (foreground only), and a card whose keys were
+     * changed refuses the write for good (UID-only pairing, see [MifareClassicRouting]).
      */
     private fun writeNdefToTag(tag: Tag): NdefWriteResult {
         val mimeRecord = NdefRecord.createMime(MIME_TYPE, "lock".toByteArray())
         val aarRecord = NdefRecord.createApplicationRecord(APP_PACKAGE)
-        val ndefMessage = NdefMessage(arrayOf(mimeRecord, aarRecord))
+        val fullMessage = NdefMessage(arrayOf(mimeRecord, aarRecord))
+        val mimeOnlyMessage = NdefMessage(arrayOf(mimeRecord))
+        // MifareClassic tech is only listed when the phone's controller supports it (NXP).
+        val isClassic = MifareClassic.get(tag) != null
 
-        return try {
-            val ndef = Ndef.get(tag)
-            if (ndef != null) {
-                ndef.connect()
-                if (!ndef.isWritable) {
-                    ndef.close()
-                    if (BuildConfig.DEBUG) Log.w(TAG, "Tag is read-only")
-                    return NdefWriteResult.WRITE_PROTECTED
+        Ndef.get(tag)?.let { ndef ->
+            return writeFormattedTag(tag, ndef, isClassic, fullMessage, mimeOnlyMessage)
+        }
+
+        val formatable = NdefFormatable.get(tag)
+        if (formatable == null) {
+            val sak = NfcA.get(tag)?.sak?.toInt()
+            return when {
+                isClassic -> NdefWriteResult.CLASSIC_UID_ONLY
+                sak != null && isMifareClassicSak(sak) -> NdefWriteResult.CLASSIC_FOREGROUND_ONLY
+                else -> {
+                    if (BuildConfig.DEBUG) Log.w(TAG, "Tag does not support NDEF")
+                    NdefWriteResult.WRITE_PROTECTED
                 }
-                ndef.writeNdefMessage(ndefMessage)
-                ndef.close()
-                if (BuildConfig.DEBUG) Log.d(TAG, "NDEF written to formatted tag")
-                NdefWriteResult.SUCCESS
+            }
+        }
+        return formatBlankTag(tag, formatable, isClassic, fullMessage, mimeOnlyMessage)
+    }
+
+    private fun writeFormattedTag(
+        tag: Tag,
+        ndef: Ndef,
+        isClassic: Boolean,
+        fullMessage: NdefMessage,
+        mimeOnlyMessage: NdefMessage,
+    ): NdefWriteResult = try {
+        ndef.connect()
+        if (!ndef.isWritable) {
+            if (BuildConfig.DEBUG) Log.w(TAG, "Tag is read-only")
+            if (isClassic) NdefWriteResult.CLASSIC_UID_ONLY else NdefWriteResult.WRITE_PROTECTED
+        } else {
+            val message = when (
+                pickMessage(ndef.maxSize, fullMessage.byteArrayLength, mimeOnlyMessage.byteArrayLength)
+            ) {
+                MessageChoice.FULL -> fullMessage
+                MessageChoice.MIME_ONLY -> mimeOnlyMessage
+                null -> null
+            }
+            if (message == null) {
+                if (BuildConfig.DEBUG) Log.w(TAG, "Tag too small (${ndef.maxSize} bytes)")
+                NdefWriteResult.WRITE_PROTECTED
             } else {
-                // Tag not NDEF-formatted — format it first
-                val formatable = NdefFormatable.get(tag)
-                    ?: run {
-                        if (BuildConfig.DEBUG) Log.w(TAG, "Tag does not support NDEF")
-                        return NdefWriteResult.WRITE_PROTECTED
-                    }
-                formatable.connect()
-                formatable.format(ndefMessage)
-                formatable.close()
-                if (BuildConfig.DEBUG) Log.d(TAG, "NDEF written to newly formatted tag")
+                ndef.writeNdefMessage(message)
+                if (BuildConfig.DEBUG) Log.d(TAG, "NDEF written to formatted tag (${message.byteArrayLength} bytes)")
                 NdefWriteResult.SUCCESS
             }
-        } catch (e: android.nfc.FormatException) {
-            // The tag rejected the message itself (bad format, too small): retrying won't help.
-            if (BuildConfig.DEBUG) Log.e(TAG, "NDEF format rejected: ${e.message}", e)
-            NdefWriteResult.WRITE_PROTECTED
+        }
+    } catch (e: android.nfc.FormatException) {
+        // The tag rejected the message itself: retrying won't help.
+        if (BuildConfig.DEBUG) Log.e(TAG, "NDEF format rejected: ${e.message}", e)
+        if (isClassic) NdefWriteResult.CLASSIC_UID_ONLY else NdefWriteResult.WRITE_PROTECTED
+    } catch (e: Exception) {
+        if (BuildConfig.DEBUG) Log.e(TAG, "NDEF write failed: ${e.message}", e)
+        // Android allows one connected technology at a time: release Ndef before probing.
+        runCatching { ndef.close() }
+        classicFailureOrTransient(tag, isClassic)
+    } finally {
+        runCatching { ndef.close() }
+    }
+
+    private fun formatBlankTag(
+        tag: Tag,
+        formatable: NdefFormatable,
+        isClassic: Boolean,
+        fullMessage: NdefMessage,
+        mimeOnlyMessage: NdefMessage,
+    ): NdefWriteResult {
+        val first = formatWith(formatable, fullMessage)
+        if (first == null) return NdefWriteResult.SUCCESS
+        if (first is android.nfc.FormatException) {
+            return if (isClassic) NdefWriteResult.CLASSIC_UID_ONLY else NdefWriteResult.WRITE_PROTECTED
+        }
+        if (isClassic) return classicFailureOrTransient(tag, isClassic = true)
+
+        // Capacity is unknown before formatting: the full message may simply not fit.
+        // Retry once in the same contact with the MIME record alone.
+        val second = formatWith(formatable, mimeOnlyMessage)
+        return when (second) {
+            null -> NdefWriteResult.SUCCESS
+            is android.nfc.FormatException -> NdefWriteResult.WRITE_PROTECTED
+            else -> NdefWriteResult.TRANSIENT_FAILURE
+        }
+    }
+
+    /** Formats [formatable] with [message]. Returns null on success, the failure otherwise. */
+    private fun formatWith(formatable: NdefFormatable, message: NdefMessage): Exception? = try {
+        formatable.connect()
+        formatable.format(message)
+        if (BuildConfig.DEBUG) Log.d(TAG, "NDEF written to newly formatted tag (${message.byteArrayLength} bytes)")
+        null
+    } catch (e: Exception) {
+        if (BuildConfig.DEBUG) Log.e(TAG, "NDEF format failed: ${e.message}", e)
+        e
+    } finally {
+        runCatching { formatable.close() }
+    }
+
+    /**
+     * A failed write can't tell a lost contact from a refusal (Android throws a plain
+     * IOException for both). On a MIFARE Classic, if the card still answers right after,
+     * the contact wasn't lost: its keys refuse the write, retrying would loop forever.
+     */
+    private fun classicFailureOrTransient(tag: Tag, isClassic: Boolean): NdefWriteResult {
+        if (!isClassic) return NdefWriteResult.TRANSIENT_FAILURE
+        val classic = MifareClassic.get(tag) ?: return NdefWriteResult.TRANSIENT_FAILURE
+        return try {
+            classic.connect()
+            NdefWriteResult.CLASSIC_UID_ONLY
         } catch (e: Exception) {
-            // IOException & co: contact was lost mid-write. Recontacting the tag retries.
-            if (BuildConfig.DEBUG) Log.e(TAG, "NDEF write interrupted: ${e.message}", e)
             NdefWriteResult.TRANSIENT_FAILURE
+        } finally {
+            runCatching { classic.close() }
         }
     }
 

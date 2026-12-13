@@ -615,6 +615,10 @@
     <string name="nfc_write_interrupted">쓰기가 중단되었습니다. 태그를 휴대전화에 움직이지 않게 댄 채로 다시 시도하세요.</string>
     <string name="nfc_write_protected_title">쓰기 방지된 태그</string>
     <string name="nfc_write_protected_body">이 태그에는 Lock 데이터를 저장할 수 없어 앱이 열려 있을 때만 작동합니다. 태그는 등록되었습니다.</string>
+    <string name="nfc_classic_foreground_title">이 휴대전화는 이 카드에 쓸 수 없습니다</string>
+    <string name="nfc_classic_foreground_body">MIFARE Classic 카드이며, 이 휴대전화는 이 카드에 데이터를 쓸 수 없습니다. 카드는 등록되었으며 Lock이 열려 있을 때 작동합니다.</string>
+    <string name="nfc_classic_uid_only_title">카드가 등록되었습니다</string>
+    <string name="nfc_classic_uid_only_body">이 MIFARE Classic 카드에는 Lock 데이터를 저장할 수 없지만, 앱이 닫혀 있어도 작동합니다. 건물 출입증이나 교통카드 같은 다른 MIFARE Classic 카드를 휴대전화에 가까이 대도 Lock이 열립니다.</string>
     <string name="nfc_tag_rewrite">태그 다시 쓰기</string>
     <string name="nfc_tag_rewrite_waiting">태그에 쓰는 중…</string>
     <string name="nfc_tag_rewrite_subtitle">확인될 때까지 %1$s 태그를 휴대전화 뒷면에 대고 있으세요.</string>
