@@ -23,7 +23,7 @@ android {
         applicationId = "com.nathanb.lock"
         minSdk = 33
         targetSdk = 36
-        versionCode = 26
+        versionCode = 27
         versionName = "1.5.0"
     }
 
