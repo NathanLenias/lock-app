@@ -97,6 +97,18 @@ class NfcManager(
          */
         private const val TOGGLE_REFRACTORY_MS = 1_000L
         const val MAX_WRITE_RETRIES = 5
+
+        /**
+         * Every technology on purpose, even those Lock has no use for. With only A, B and V,
+         * a Galaxy A17 (Android 16, One UI 8.5) stops detecting tags once the reader has been
+         * idle for a while, and only re-enabling it helps. The full set keeps working.
+         */
+        private const val READER_FLAGS =
+            NfcAdapter.FLAG_READER_NFC_A or
+                NfcAdapter.FLAG_READER_NFC_B or
+                NfcAdapter.FLAG_READER_NFC_F or
+                NfcAdapter.FLAG_READER_NFC_V or
+                NfcAdapter.FLAG_READER_NFC_BARCODE
     }
 
     private var isPairingMode = false
@@ -173,9 +185,7 @@ class NfcManager(
             adapter.enableReaderMode(
                 activity,
                 onTagDiscovered,
-                NfcAdapter.FLAG_READER_NFC_A or
-                    NfcAdapter.FLAG_READER_NFC_B or
-                    NfcAdapter.FLAG_READER_NFC_V,
+                READER_FLAGS,
                 null,
             )
             if (BuildConfig.DEBUG) Log.d(TAG, "enableReaderMode — OK")
