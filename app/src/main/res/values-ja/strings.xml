@@ -563,10 +563,10 @@
     <string name="inapp_changelog_version">バージョン %s</string>
     <string name="inapp_changelog_title">Lock の新機能</string>
     <string name="inapp_changelog_cta">見てみる</string>
-    <string name="inapp_changelog_1_title">庭</string>
-    <string name="inapp_changelog_1_body">新機能：セッションとともに育つ庭が、専用タブに加わりました。</string>
-    <string name="inapp_changelog_2_title">しずく</string>
-    <string name="inapp_changelog_2_body">セッション1時間につきしずくが1個、1日3個までもらえます。しずくで植えたり育てたりできます。</string>
+    <string name="inapp_changelog_1_title">許可したアプリだけ</string>
+    <string name="inapp_changelog_1_body">残したいアプリだけを選べば、それ以外はすべてブロックされます。</string>
+    <string name="inapp_changelog_2_title">通知の保留</string>
+    <string name="inapp_changelog_2_body">ブロックしたアプリの通知は、セッションが終わるまで保留されます。プロフィールでオンにできます。</string>
 
     <!-- Schedules -->
     <string name="schedule_settings_entry">スケジュール</string>
@@ -654,10 +654,10 @@
         <item quantity="other">回</item>
     </plurals>
     <string name="duration_unit_hour">時間</string>
-    <string name="inapp_changelog_3_title">一日一日</string>
-    <string name="inapp_changelog_3_body">Lockをインストールしたままにしておくと、15日目・90日目・180日目に土地が広がります。</string>
+    <string name="inapp_changelog_3_title">思いどおりの一時停止</string>
+    <string name="inapp_changelog_3_body">スケジュールで、一時停止の時間と回数を選べます。</string>
     <string name="inapp_changelog_fixes_title">修正</string>
-    <string name="inapp_changelog_fixes_body">軽微な不具合を修正しました。</string>
+    <string name="inapp_changelog_fixes_body">一部の Samsung 製スマートフォンで、タグを検出しやすくなりました。</string>
     <string name="inapp_changelog_ok">OK</string>
 
     <!-- Website blocking -->
@@ -740,6 +740,16 @@
     <string name="history_installed">使用中</string>
     <string name="history_new">新機能</string>
     <string name="history_fixes">修正</string>
+    <string-array name="release_1_6_0_new">
+        <item>選んだアプリだけを許可できます。それ以外はセッション中すべてブロックされます。</item>
+        <item>ブロックしたアプリの通知を、セッションが終わるまで保留できます。</item>
+        <item>スケジュール：一時停止の時間と回数を設定できます。</item>
+        <item>イラスト付きの新しい紹介画面と、この更新履歴を追加しました。</item>
+    </string-array>
+    <string-array name="release_1_6_0_fixes">
+        <item>一部の Samsung 製スマートフォンで、Lock を開いて数秒たつとタグを検出できなくなる問題を修正しました。</item>
+        <item>小さな画面で、大きな見出しが単語の途中で改行されなくなりました。</item>
+    </string-array>
     <string-array name="release_1_5_0_new">
         <item>専用タブに庭が登場：セッション1時間につきしずくが1個もらえ、チューリップ、花、低木、木を植えて育てられます。</item>
         <item>バックアップを使えば、新しいスマートフォンに庭を引き継げます。</item>

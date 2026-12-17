@@ -582,10 +582,10 @@
     <string name="inapp_changelog_version">SÜRÜM %s</string>
     <string name="inapp_changelog_title">Lock\'ta yenilikler</string>
     <string name="inapp_changelog_cta">Keşfet</string>
-    <string name="inapp_changelog_1_title">Bahçe</string>
-    <string name="inapp_changelog_1_body">Yeni: kendi sekmesinde, oturumlarınızla büyüyen bir bahçe.</string>
-    <string name="inapp_changelog_2_title">Damlalar</string>
-    <string name="inapp_changelog_2_body">Bir saatlik oturum bir damla kazandırır, günde en fazla üç. Damlalarla dikim yapar ve bitkileri büyütürsünüz.</string>
+    <string name="inapp_changelog_1_title">Yalnızca izin ver</string>
+    <string name="inapp_changelog_1_body">Açık kalacak birkaç uygulamayı seçin, geri kalan her şey engellenir.</string>
+    <string name="inapp_changelog_2_title">Bekleyen bildirimler</string>
+    <string name="inapp_changelog_2_body">Engellenen uygulamaların bildirimleri oturumun sonunu bekler. Profilden açabilirsiniz.</string>
 
     <!-- Schedules -->
     <string name="schedule_settings_entry">Zamanlamalar</string>
@@ -674,10 +674,10 @@
         <item quantity="other">mola</item>
     </plurals>
     <string name="duration_unit_hour">sa</string>
-    <string name="inapp_changelog_3_title">Gün be gün</string>
-    <string name="inapp_changelog_3_body">Lock yüklü kaldığı sürece alan 15., 90. ve 180. günlerde büyür.</string>
+    <string name="inapp_changelog_3_title">Size göre molalar</string>
+    <string name="inapp_changelog_3_body">Zamanlamalarınızda molaların süresini ve sayısını seçin.</string>
     <string name="inapp_changelog_fixes_title">Düzeltmeler</string>
-    <string name="inapp_changelog_fixes_body">Küçük hata düzeltmeleri.</string>
+    <string name="inapp_changelog_fixes_body">Etiketler bazı Samsung telefonlarda daha iyi algılanıyor.</string>
     <string name="inapp_changelog_ok">Anladım</string>
 
     <!-- Website blocking -->
@@ -766,6 +766,16 @@
     <string name="history_installed">Yüklü</string>
     <string name="history_new">Yenilikler</string>
     <string name="history_fixes">Düzeltmeler</string>
+    <string-array name="release_1_6_0_new">
+        <item>Yalnızca seçtiğiniz uygulamalara izin verin: geri kalan her şey oturum boyunca engellenir.</item>
+        <item>Engellenen uygulamaların bildirimleri oturumun sonuna kadar bekletilebilir.</item>
+        <item>Zamanlamalar: molaların süresini ve sayısını belirleyin.</item>
+        <item>Yeni resimli tanıtım ve bu güncelleme geçmişi.</item>
+    </string-array>
+    <string-array name="release_1_6_0_fixes">
+        <item>Bazı Samsung telefonlar, Lock\'ta birkaç saniye geçtikten sonra etiketleri algılamıyordu.</item>
+        <item>Büyük başlıklar küçük ekranlarda artık kelimenin ortasından bölünmüyor.</item>
+    </string-array>
     <string-array name="release_1_5_0_new">
         <item>Kendi sekmesinde bir bahçe: bir saatlik oturum bir damla kazandırır; damlalarla lale, çiçek, çalı ve ağaç dikip büyütürsünüz.</item>
         <item>Bahçe, yedekleme sayesinde yeni telefonunuza taşınır.</item>

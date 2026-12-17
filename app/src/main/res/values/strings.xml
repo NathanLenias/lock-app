@@ -582,10 +582,10 @@
     <string name="inapp_changelog_version">VERSION %s</string>
     <string name="inapp_changelog_title">What\'s new in Lock</string>
     <string name="inapp_changelog_cta">Discover</string>
-    <string name="inapp_changelog_1_title">Garden</string>
-    <string name="inapp_changelog_1_body">New: a garden in its own tab, which grows with your sessions.</string>
-    <string name="inapp_changelog_2_title">Drops</string>
-    <string name="inapp_changelog_2_body">One hour of session earns one drop, up to three a day. Drops let you plant and grow.</string>
+    <string name="inapp_changelog_1_title">Allow only</string>
+    <string name="inapp_changelog_1_body">Choose the few apps to keep, everything else is blocked.</string>
+    <string name="inapp_changelog_2_title">Notifications on hold</string>
+    <string name="inapp_changelog_2_body">Those from blocked apps wait until the end of the session. You turn it on in a profile.</string>
 
     <!-- Schedules -->
     <string name="schedule_settings_entry">Schedules</string>
@@ -674,10 +674,10 @@
         <item quantity="other">pauses</item>
     </plurals>
     <string name="duration_unit_hour">h</string>
-    <string name="inapp_changelog_3_title">Day after day</string>
-    <string name="inapp_changelog_3_body">The terrain grows on day 15, 90 and 180, as long as Lock stays installed.</string>
+    <string name="inapp_changelog_3_title">Pauses your way</string>
+    <string name="inapp_changelog_3_body">In your schedules, choose how long pauses last and how many you get.</string>
     <string name="inapp_changelog_fixes_title">Fixes</string>
-    <string name="inapp_changelog_fixes_body">Minor bug fixes.</string>
+    <string name="inapp_changelog_fixes_body">Tags are detected better on some Samsung phones.</string>
     <string name="inapp_changelog_ok">Got it</string>
 
     <!-- Website blocking -->
@@ -766,6 +766,16 @@
     <string name="history_installed">Installed</string>
     <string name="history_new">New</string>
     <string name="history_fixes">Fixes</string>
+    <string-array name="release_1_6_0_new">
+        <item>Allow only the apps you choose: everything else is blocked during the session.</item>
+        <item>Notifications from blocked apps can wait until the end of the session.</item>
+        <item>Schedules: set the length of the pauses, and how many you allow yourself.</item>
+        <item>A new illustrated introduction, and this update history.</item>
+    </string-array>
+    <string-array name="release_1_6_0_fixes">
+        <item>Some Samsung phones stopped detecting tags after a few seconds in Lock.</item>
+        <item>Large titles no longer break in the middle of a word on small screens.</item>
+    </string-array>
     <string-array name="release_1_5_0_new">
         <item>A garden, in its own tab: an hour of session earns a drop to plant and grow tulips, flowers, bushes and trees.</item>
         <item>The garden follows you to a new phone with a backup.</item>

@@ -112,7 +112,7 @@ fun HomeScreen(
     onNavigateToApps: () -> Unit = {},
     onNavigateToPermissions: () -> Unit = {},
     onNavigateToNfcTags: () -> Unit = {},
-    onNavigateToGarden: () -> Unit = {},
+    onNavigateToProfile: (Long) -> Unit = {},
 ) {
     val colors = LockTheme.colors
     val context = LocalContext.current
@@ -279,7 +279,7 @@ fun HomeScreen(
                 onDiscover = {
                     viewModel.markVersionSeen(com.nathanb.lock.BuildConfig.VERSION_CODE)
                     // "Discover" leads to what the card presents; a fixes-only card just closes.
-                    if (showFeatures) onNavigateToGarden()
+                    if (showFeatures) displayProfile?.let { onNavigateToProfile(it.id) }
                 },
                 onDismiss = { viewModel.markVersionSeen(com.nathanb.lock.BuildConfig.VERSION_CODE) },
             )

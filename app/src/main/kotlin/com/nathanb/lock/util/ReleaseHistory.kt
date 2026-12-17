@@ -18,6 +18,7 @@ data class Release(
  * (never published, part of 1.3.0).
  */
 val RELEASE_HISTORY: List<Release> = listOf(
+    Release("1.6.0", LocalDate.of(2026, 12, 17), R.array.release_1_6_0_new, R.array.release_1_6_0_fixes),
     Release("1.5.0", LocalDate.of(2026, 12, 13), R.array.release_1_5_0_new, R.array.release_1_5_0_fixes),
     Release("1.4.3", LocalDate.of(2026, 11, 17), R.array.release_1_4_3_new, R.array.release_1_4_3_fixes),
     Release("1.4.2", LocalDate.of(2026, 10, 23), fixes = R.array.release_1_4_2_fixes),

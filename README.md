@@ -27,11 +27,13 @@ Lock is available in two ways:
 
 - **NFC toggle**: pair one or more NFC tags; scanning a paired tag locks or unlocks your phone's distracting apps, even when the app isn't running
 - **Profiles**: different app lists for different contexts (Work, Sleep, Focus...), including temporary and no-escape session types
+- **Block or allow only**: block a list of apps, or allow a short list and block everything else
+- **Notifications on hold** (optional): those from blocked apps wait until the end of the session
 - **Manual mode**: no tag? Lock and unlock from the app, with timed sessions
 - **Session stats**: history, streaks, weekly charts and total focused time
 - **Safety valves**: emergency unlocks (limited), a 5-hour session timeout, and uninstalling always restores access
 - **Private by design**: no account, no network calls, everything stays on your device; JSON backup/export included
-- **Localized**: French, English, German. Light and dark themes.
+- **Localized**: English, French, German, Turkish, Korean, Japanese. Light and dark themes.
 
 ## How it works
 

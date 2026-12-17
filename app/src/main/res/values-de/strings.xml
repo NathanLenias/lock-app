@@ -582,10 +582,10 @@
     <string name="inapp_changelog_version">VERSION %s</string>
     <string name="inapp_changelog_title">Neu in Lock</string>
     <string name="inapp_changelog_cta">Entdecken</string>
-    <string name="inapp_changelog_1_title">Garten</string>
-    <string name="inapp_changelog_1_body">Neu: ein Garten in einem eigenen Tab, der mit Ihren Sitzungen wächst.</string>
-    <string name="inapp_changelog_2_title">Tropfen</string>
-    <string name="inapp_changelog_2_body">Eine Stunde Sitzung bringt einen Tropfen, höchstens drei pro Tag. Damit pflanzen Sie und lassen wachsen.</string>
+    <string name="inapp_changelog_1_title">Nur erlauben</string>
+    <string name="inapp_changelog_1_body">Wählen Sie die wenigen Apps, die bleiben sollen. Alles andere wird blockiert.</string>
+    <string name="inapp_changelog_2_title">Benachrichtigungen warten</string>
+    <string name="inapp_changelog_2_body">Die von blockierten Apps warten bis zum Ende der Sitzung. Im Profil aktivierbar.</string>
 
     <!-- Zeitpläne -->
     <string name="schedule_settings_entry">Zeitpläne</string>
@@ -674,10 +674,10 @@
         <item quantity="other">Pausen</item>
     </plurals>
     <string name="duration_unit_hour">Std.</string>
-    <string name="inapp_changelog_3_title">Tag für Tag</string>
-    <string name="inapp_changelog_3_body">Das Gelände wächst an Tag 15, 90 und 180, solange Lock installiert bleibt.</string>
+    <string name="inapp_changelog_3_title">Pausen nach Maß</string>
+    <string name="inapp_changelog_3_body">Legen Sie in Ihren Zeitplänen Dauer und Anzahl der Pausen fest.</string>
     <string name="inapp_changelog_fixes_title">Korrekturen</string>
-    <string name="inapp_changelog_fixes_body">Kleinere Fehlerbehebungen.</string>
+    <string name="inapp_changelog_fixes_body">Tags werden auf einigen Samsung-Telefonen besser erkannt.</string>
     <string name="inapp_changelog_ok">Verstanden</string>
 
     <!-- Website blocking -->
@@ -766,6 +766,16 @@
     <string name="history_installed">Installiert</string>
     <string name="history_new">Neu</string>
     <string name="history_fixes">Korrekturen</string>
+    <string-array name="release_1_6_0_new">
+        <item>Erlauben Sie nur ausgewählte Apps: Alles andere ist während der Sitzung blockiert.</item>
+        <item>Benachrichtigungen blockierter Apps können bis zum Ende der Sitzung warten.</item>
+        <item>Zeitpläne: Legen Sie Dauer und Anzahl der Pausen fest.</item>
+        <item>Eine neue illustrierte Einführung und dieser Update-Verlauf.</item>
+    </string-array>
+    <string-array name="release_1_6_0_fixes">
+        <item>Einige Samsung-Telefone erkannten Tags nach einigen Sekunden in Lock nicht mehr.</item>
+        <item>Große Titel werden auf kleinen Bildschirmen nicht mehr mitten im Wort umbrochen.</item>
+    </string-array>
     <string-array name="release_1_5_0_new">
         <item>Ein Garten in einem eigenen Tab: Eine Stunde Sitzung bringt einen Tropfen, um Tulpen, Blumen, Büsche und Bäume zu pflanzen und wachsen zu lassen.</item>
         <item>Mit einer Sicherung zieht der Garten auf ein neues Telefon um.</item>

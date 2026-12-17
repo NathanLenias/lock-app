@@ -563,10 +563,10 @@
     <string name="inapp_changelog_version">버전 %s</string>
     <string name="inapp_changelog_title">Lock의 새로운 기능</string>
     <string name="inapp_changelog_cta">살펴보기</string>
-    <string name="inapp_changelog_1_title">정원</string>
-    <string name="inapp_changelog_1_body">새 기능: 세션과 함께 자라는 정원이 별도 탭에 생겼습니다.</string>
-    <string name="inapp_changelog_2_title">물방울</string>
-    <string name="inapp_changelog_2_body">세션 한 시간마다 물방울 하나를 얻으며, 하루 최대 세 개입니다. 물방울로 심고 키울 수 있습니다.</string>
+    <string name="inapp_changelog_1_title">허용한 앱만</string>
+    <string name="inapp_changelog_1_body">남겨 둘 앱 몇 개만 고르면 나머지는 모두 차단됩니다.</string>
+    <string name="inapp_changelog_2_title">알림 보류</string>
+    <string name="inapp_changelog_2_body">차단된 앱의 알림은 세션이 끝날 때까지 보류됩니다. 프로필에서 켤 수 있습니다.</string>
 
     <!-- Schedules -->
     <string name="schedule_settings_entry">일정</string>
@@ -654,10 +654,10 @@
         <item quantity="other">회</item>
     </plurals>
     <string name="duration_unit_hour">시간</string>
-    <string name="inapp_changelog_3_title">하루하루</string>
-    <string name="inapp_changelog_3_body">Lock을 삭제하지 않는 한 15일째, 90일째, 180일째에 땅이 넓어집니다.</string>
+    <string name="inapp_changelog_3_title">원하는 대로 일시중지</string>
+    <string name="inapp_changelog_3_body">일정에서 일시중지 시간과 횟수를 정하세요.</string>
     <string name="inapp_changelog_fixes_title">수정 사항</string>
-    <string name="inapp_changelog_fixes_body">사소한 버그를 수정했습니다.</string>
+    <string name="inapp_changelog_fixes_body">일부 삼성 휴대전화에서 태그가 더 잘 인식됩니다.</string>
     <string name="inapp_changelog_ok">확인</string>
 
     <!-- Website blocking -->
@@ -740,6 +740,16 @@
     <string name="history_installed">설치됨</string>
     <string name="history_new">새로운 기능</string>
     <string name="history_fixes">수정 사항</string>
+    <string-array name="release_1_6_0_new">
+        <item>선택한 앱만 허용할 수 있습니다. 나머지는 세션 중 모두 차단됩니다.</item>
+        <item>차단된 앱의 알림을 세션이 끝날 때까지 보류할 수 있습니다.</item>
+        <item>일정: 일시중지 시간과 횟수를 정할 수 있습니다.</item>
+        <item>그림으로 보는 새로운 소개 화면과 이 업데이트 기록이 추가되었습니다.</item>
+    </string-array>
+    <string-array name="release_1_6_0_fixes">
+        <item>일부 삼성 휴대전화에서 Lock을 연 뒤 몇 초가 지나면 태그가 인식되지 않던 문제를 수정했습니다.</item>
+        <item>작은 화면에서 큰 제목이 단어 중간에서 끊기지 않습니다.</item>
+    </string-array>
     <string-array name="release_1_5_0_new">
         <item>별도 탭에 생긴 정원: 세션 한 시간마다 물방울 하나를 얻어 튤립, 꽃, 덤불, 나무를 심고 키울 수 있습니다.</item>
         <item>백업을 사용하면 새 휴대전화로 정원을 옮길 수 있습니다.</item>
