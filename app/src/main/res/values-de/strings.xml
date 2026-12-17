@@ -337,25 +337,15 @@
     <string name="onboarding_welcome_accent" formatted="false">Einfach und 100 % kostenlos</string>
     <string name="onboarding_welcome_cta">Loslegen</string>
 
-    <!-- Onboarding: How it works (Page 1) -->
-    <string name="onboarding_how_title">Wie funktioniert es?</string>
-    <string name="onboarding_how_subtitle">In 3 einfachen Schritten</string>
-    <string name="onboarding_how_step1_title">Tag scannen</string>
-    <string name="onboarding_how_step1_desc">Legen Sie Ihr Telefon auf das NFC-Tag, um die Blockierung zu aktivieren.</string>
-    <string name="onboarding_how_step2_title">Apps werden blockiert</string>
-    <string name="onboarding_how_step2_desc">Die ausgewählten Apps werden unzugänglich.</string>
-    <string name="onboarding_how_step3_title">Erneut scannen zum Entsperren</string>
-    <string name="onboarding_how_step3_desc">Ein erneuter Scan deaktiviert die Blockierung. Das war\'s.</string>
-
-    <!-- Onboarding: Why physical (Page 2) -->
-    <string name="onboarding_why_title">Aufstehen zum Entsperren.</string>
-    <string name="onboarding_why_accent">Genau das ändert alles.</string>
-    <string name="onboarding_why_arg1_title">Eine körperliche Geste, kein Tippen</string>
-    <string name="onboarding_why_arg1_desc">Sie müssen aufstehen und das Tag scannen. Die Hürde schafft Absicht.</string>
-    <string name="onboarding_why_arg2_title">Nicht zu umgehen</string>
-    <string name="onboarding_why_arg2_desc">Kein versteckter Knopf, kein Schummeln. Das Tag ist der einzige Schlüssel.</string>
-    <string name="onboarding_why_arg3_title">Keine weitere Bildschirmzeit-App</string>
-    <string name="onboarding_why_arg3_desc">Lock verfolgt nicht Ihre Zeit. Es macht Scrollen unmöglich.</string>
+    <!-- Onboarding: illustrated steps (Pages 1 to 3) -->
+    <string name="onboarding_scan_title">Scannen Sie Ihr Tag, um Ihre Apps zu sperren.</string>
+    <string name="onboarding_scan_desc">Wenn Sie Ihr NFC-Tag scannen, werden die ausgewählten Apps blockiert.\nScannen Sie es erneut, sind sie wieder verfügbar.</string>
+    <string name="onboarding_scan_bubble">4 Apps blockiert</string>
+    <string name="onboarding_moment_title">Dieser Moment gehört Ihnen!</string>
+    <string name="onboarding_moment_desc">Instagram, TikTok und alle Apps, die Ihre Zeit fressen, bleiben geschlossen. Anrufe sind weiterhin möglich, ebenso alle Apps, die Sie nicht blockiert haben.</string>
+    <string name="onboarding_moment_bubble">1 Std. 12</string>
+    <string name="onboarding_steps_title">Instagram ist ein paar Schritte entfernt.</string>
+    <string name="onboarding_steps_desc">Sie müssen aufstehen, um die App zu entsperren: Sie öffnet sich nicht mehr aus Gewohnheit, sondern weil Sie es wollen.</string>
 
     <!-- Onboarding: Permissions (Page 3) -->
     <string name="onboarding_perm_title">Berechtigungen</string>

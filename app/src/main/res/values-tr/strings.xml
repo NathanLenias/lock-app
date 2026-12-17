@@ -337,25 +337,15 @@
     <string name="onboarding_welcome_accent" formatted="false">Basit ve %100 ücretsiz</string>
     <string name="onboarding_welcome_cta">Başlayın</string>
 
-    <!-- Onboarding: How it works (Page 1) -->
-    <string name="onboarding_how_title">Nasıl çalışır?</string>
-    <string name="onboarding_how_subtitle">3 basit adımda</string>
-    <string name="onboarding_how_step1_title">Etiketinizi okutun</string>
-    <string name="onboarding_how_step1_desc">Engellemeyi başlatmak için telefonunuzu NFC etiketine yaklaştırın.</string>
-    <string name="onboarding_how_step2_title">Uygulamalar engellenir</string>
-    <string name="onboarding_how_step2_desc">Seçtiğiniz uygulamalara erişilemez olur.</string>
-    <string name="onboarding_how_step3_title">Kaldırmak için yeniden okutun</string>
-    <string name="onboarding_how_step3_desc">Yeni bir okutma engellemeyi kapatır. Hepsi bu.</string>
-
-    <!-- Onboarding: Why physical (Page 2) -->
-    <string name="onboarding_why_title">Kilidi açmak için ayağa kalkın.</string>
-    <string name="onboarding_why_accent">Her şeyi değiştiren de bu.</string>
-    <string name="onboarding_why_arg1_title">Bir dokunuş değil, fiziksel bir hareket</string>
-    <string name="onboarding_why_arg1_desc">Kalkıp etiketi okutmanız gerekir. Bu küçük zorluk, niyeti güçlendirir.</string>
-    <string name="onboarding_why_arg2_title">Atlatması imkânsız</string>
-    <string name="onboarding_why_arg2_desc">Gizli düğme yok, hile yok. Tek anahtar etikettir.</string>
-    <string name="onboarding_why_arg3_title">Bir ekran süresi uygulaması daha değil</string>
-    <string name="onboarding_why_arg3_desc">Lock sürenizi takip etmez. Kaydırmayı imkânsız kılar.</string>
+    <!-- Onboarding: illustrated steps (Pages 1 to 3) -->
+    <string name="onboarding_scan_title">Uygulamalarınızı kilitlemek için etiketinizi okutun.</string>
+    <string name="onboarding_scan_desc">NFC etiketinizi okuttuğunuzda seçtiğiniz uygulamalar engellenir.\nYeniden okuttuğunuzda tekrar kullanılabilir olurlar.</string>
+    <string name="onboarding_scan_bubble">4 uygulama engellendi</string>
+    <string name="onboarding_moment_title">Bu an sizin!</string>
+    <string name="onboarding_moment_desc">Instagram, TikTok ve zamanınızı alan tüm uygulamalar kapalı kalır. Aramalarınız ve engellemediğiniz tüm uygulamalar kullanılabilir.</string>
+    <string name="onboarding_moment_bubble">1 sa 12 dk</string>
+    <string name="onboarding_steps_title">Instagram birkaç adım ötede.</string>
+    <string name="onboarding_steps_desc">Uygulamanın engelini kaldırmak için ayağa kalkmanız gerekir: artık alışkanlıkla değil, isteyerek açarsınız.</string>
 
     <!-- Onboarding: Permissions (Page 3) -->
     <string name="onboarding_perm_title">İzinler</string>

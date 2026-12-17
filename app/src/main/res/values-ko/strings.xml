@@ -323,25 +323,15 @@
     <string name="onboarding_welcome_accent" formatted="false">간단하고 100% 무료</string>
     <string name="onboarding_welcome_cta">시작하기</string>
 
-    <!-- Onboarding: How it works (Page 1) -->
-    <string name="onboarding_how_title">어떻게 작동하나요?</string>
-    <string name="onboarding_how_subtitle">간단한 3단계</string>
-    <string name="onboarding_how_step1_title">태그 스캔</string>
-    <string name="onboarding_how_step1_desc">휴대전화를 NFC 태그에 대면 차단이 시작됩니다.</string>
-    <string name="onboarding_how_step2_title">앱 차단</string>
-    <string name="onboarding_how_step2_desc">선택한 앱을 열 수 없게 됩니다.</string>
-    <string name="onboarding_how_step3_title">다시 스캔하면 해제</string>
-    <string name="onboarding_how_step3_desc">한 번 더 스캔하면 차단이 해제됩니다. 그게 전부입니다.</string>
-
-    <!-- Onboarding: Why physical (Page 2) -->
-    <string name="onboarding_why_title">일어나서 해제하세요.</string>
-    <string name="onboarding_why_accent">이것이 모든 것을 바꿉니다.</string>
-    <string name="onboarding_why_arg1_title">탭이 아닌 몸의 움직임</string>
-    <string name="onboarding_why_arg1_desc">직접 일어나서 태그를 스캔해야 합니다. 이 번거로움이 의도를 만듭니다.</string>
-    <string name="onboarding_why_arg2_title">우회할 수 없음</string>
-    <string name="onboarding_why_arg2_desc">숨겨진 버튼도, 꼼수도 없습니다. 태그가 유일한 열쇠입니다.</string>
-    <string name="onboarding_why_arg3_title">흔한 스크린 타임 앱이 아닙니다</string>
-    <string name="onboarding_why_arg3_desc">Lock은 사용 시간을 추적하지 않습니다. 스크롤 자체를 불가능하게 만듭니다.</string>
+    <!-- Onboarding: illustrated steps (Pages 1 to 3) -->
+    <string name="onboarding_scan_title">태그를 스캔해 앱을 잠그세요.</string>
+    <string name="onboarding_scan_desc">NFC 태그를 스캔하면 선택한 앱이 차단됩니다.\n다시 스캔하면 앱을 다시 사용할 수 있습니다.</string>
+    <string name="onboarding_scan_bubble">앱 4개 차단됨</string>
+    <string name="onboarding_moment_title">이 순간은 당신의 것입니다!</string>
+    <string name="onboarding_moment_desc">Instagram, TikTok 등 시간을 빼앗는 앱은 모두 닫혀 있습니다. 전화와 차단하지 않은 앱은 그대로 사용할 수 있습니다.</string>
+    <string name="onboarding_moment_bubble">1시간 12분</string>
+    <string name="onboarding_steps_title">Instagram은 몇 걸음 거리에 있습니다.</string>
+    <string name="onboarding_steps_desc">앱을 해제하려면 일어나야 합니다. 이제 습관처럼 여는 것이 아니라 스스로 선택해서 열게 됩니다.</string>
 
     <!-- Onboarding: Permissions (Page 3) -->
     <string name="onboarding_perm_title">권한</string>

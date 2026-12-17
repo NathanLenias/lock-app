@@ -323,25 +323,15 @@
     <string name="onboarding_welcome_accent" formatted="false">シンプルで 100% 無料</string>
     <string name="onboarding_welcome_cta">始める</string>
 
-    <!-- Onboarding: How it works (Page 1) -->
-    <string name="onboarding_how_title">仕組み</string>
-    <string name="onboarding_how_subtitle">簡単 3 ステップ</string>
-    <string name="onboarding_how_step1_title">タグをスキャン</string>
-    <string name="onboarding_how_step1_desc">スマートフォンを NFC タグに当ててブロックを開始します。</string>
-    <string name="onboarding_how_step2_title">アプリがブロックされます</string>
-    <string name="onboarding_how_step2_desc">選択したアプリが使えなくなります。</string>
-    <string name="onboarding_how_step3_title">もう一度スキャンして解除</string>
-    <string name="onboarding_how_step3_desc">もう一度スキャンするとブロックが解除されます。それだけです。</string>
-
-    <!-- Onboarding: Why physical (Page 2) -->
-    <string name="onboarding_why_title">解除するには、立ち上がること。</string>
-    <string name="onboarding_why_accent">それがすべてを変えます。</string>
-    <string name="onboarding_why_arg1_title">タップではなく、体を動かす</string>
-    <string name="onboarding_why_arg1_desc">立ち上がってタグをスキャンする必要があります。そのひと手間が、意志を生みます。</string>
-    <string name="onboarding_why_arg2_title">抜け道はありません</string>
-    <string name="onboarding_why_arg2_desc">隠しボタンも、ごまかしもありません。タグだけが唯一の鍵です。</string>
-    <string name="onboarding_why_arg3_title">よくあるスクリーンタイム アプリではありません</string>
-    <string name="onboarding_why_arg3_desc">Lock は使用時間を記録しません。スクロールそのものをできなくします。</string>
+    <!-- Onboarding: illustrated steps (Pages 1 to 3) -->
+    <string name="onboarding_scan_title">タグをスキャンしてアプリをロック。</string>
+    <string name="onboarding_scan_desc">NFC タグをスキャンすると、選択したアプリがブロックされます。\nもう一度スキャンすると、また使えるようになります。</string>
+    <string name="onboarding_scan_bubble">4 個のアプリをブロック中</string>
+    <string name="onboarding_moment_title">この時間はあなたのもの。</string>
+    <string name="onboarding_moment_desc">Instagram や TikTok など、時間を奪うアプリは閉じたままです。電話と、ブロックしていないアプリはそのまま使えます。</string>
+    <string name="onboarding_moment_bubble">1時間12分</string>
+    <string name="onboarding_steps_title">Instagram までは、数歩の距離。</string>
+    <string name="onboarding_steps_desc">アプリのブロックを解除するには、立ち上がる必要があります。なんとなく開くのではなく、自分の意志で開くようになります。</string>
 
     <!-- Onboarding: Permissions (Page 3) -->
     <string name="onboarding_perm_title">権限</string>

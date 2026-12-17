@@ -1,5 +1,6 @@
 package com.nathanb.lock.ui.screens.onboarding
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,17 +24,28 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
 import com.nathanb.lock.data.model.SetupStatus
 import com.nathanb.lock.nfc.NdefWriteResult
+import com.nathanb.lock.ui.theme.LightLockColors
 import com.nathanb.lock.ui.theme.LockTheme
 import com.nathanb.lock.ui.viewmodel.LockViewModel
 import com.nathanb.lock.util.PermissionHelper
 import kotlinx.coroutines.launch
 
-private const val PAGE_COUNT = 7
+private const val PAGE_WELCOME = 0
+private const val PAGE_SCAN = 1
+private const val PAGE_MOMENT = 2
+private const val PAGE_STEPS = 3
+private const val PAGE_PERMISSIONS = 4
+private const val PAGE_APPS = 5
+private const val PAGE_NFC = 6
+private const val PAGE_DONE = 7
+private const val PAGE_COUNT = 8
 
 @Composable
 fun OnboardingScreen(
@@ -61,7 +74,7 @@ fun OnboardingScreen(
     )
 
     LaunchedEffect(pendingUid) {
-        if (pendingUid != null && pagerState.currentPage == 5) {
+        if (pendingUid != null && pagerState.currentPage == PAGE_NFC) {
             viewModel.confirmPairingWithName(pendingUid!!, context.getString(R.string.nfc_tags_default_name))
             // Trigger success animation — completion happens in onSuccessAnimationEnd
             nfcPairingSuccess = true
@@ -69,12 +82,12 @@ fun OnboardingScreen(
     }
 
     LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage == 5) {
+        if (pagerState.currentPage == PAGE_NFC) {
             viewModel.enableNfcPairing()
         }
     }
 
-    BackHandler(enabled = pagerState.currentPage in 1..5) {
+    BackHandler(enabled = pagerState.currentPage in PAGE_SCAN..PAGE_NFC) {
         scope.launch {
             pagerState.animateScrollToPage(pagerState.currentPage - 1)
         }
@@ -95,10 +108,15 @@ fun OnboardingScreen(
 
     // NFC scan on completion page → lock activates → go to home
     LaunchedEffect(lockState.isLocked, pagerState.currentPage) {
-        if (lockState.isLocked && pagerState.currentPage == 6) {
+        if (lockState.isLocked && pagerState.currentPage == PAGE_DONE) {
             complete()
         }
     }
+
+    // The illustrated pages are light in both themes: dots and status bar icons follow.
+    val onIllustratedPage = pagerState.currentPage in PAGE_SCAN..PAGE_STEPS
+    val dotColors = if (onIllustratedPage) LightLockColors else colors
+    DarkStatusBarIcons(enabled = onIllustratedPage)
 
     Box(modifier = Modifier.fillMaxSize()) {
         HorizontalPager(
@@ -108,11 +126,12 @@ fun OnboardingScreen(
             beyondViewportPageCount = 1,
         ) { page ->
             when (page) {
-                0 -> WelcomePage(onNext = ::goNext)
-                1 -> HowItWorksPage(onNext = ::goNext)
-                2 -> WhyPhysicalPage(onNext = ::goNext)
-                3 -> PermissionsPage(onNext = ::goNext)
-                4 -> AppPickerPage(
+                PAGE_WELCOME -> WelcomePage(onNext = ::goNext)
+                PAGE_SCAN -> ScanStepPage(onNext = ::goNext)
+                PAGE_MOMENT -> MomentStepPage(onNext = ::goNext)
+                PAGE_STEPS -> StepsStepPage(onNext = ::goNext)
+                PAGE_PERMISSIONS -> PermissionsPage(onNext = ::goNext)
+                PAGE_APPS -> AppPickerPage(
                     viewModel = viewModel,
                     onNext = { selectedPackages ->
                         if (selectedPackages.isNotEmpty()) {
@@ -129,7 +148,7 @@ fun OnboardingScreen(
                         goNext()
                     },
                 )
-                5 -> NfcPairingPage(
+                PAGE_NFC -> NfcPairingPage(
                     isSuccess = nfcPairingSuccess,
                     // Write interrupted: the page keeps waiting, recontacting the tag retries.
                     writeInterrupted = pairingWriteResult == NdefWriteResult.TRANSIENT_FAILURE,
@@ -138,8 +157,8 @@ fun OnboardingScreen(
                     onSkip = ::goNext,
                     onSuccessAnimationEnd = ::goNext,
                 )
-                6 -> CompletionPage(
-                    isVisible = pagerState.currentPage == 6,
+                PAGE_DONE -> CompletionPage(
+                    isVisible = pagerState.currentPage == PAGE_DONE,
                     setupStatus = setupStatus,
                     onComplete = ::complete,
                 )
@@ -147,7 +166,7 @@ fun OnboardingScreen(
         }
 
         // Hide dots on completion page
-        if (pagerState.currentPage < 6) {
+        if (pagerState.currentPage < PAGE_DONE) {
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -160,14 +179,28 @@ fun OnboardingScreen(
                         modifier = Modifier
                             .size(8.dp)
                             .background(
-                                color = if (index == pagerState.currentPage) colors.primary
-                                else if (pagerState.currentPage == 0) Color.White.copy(alpha = 0.4f)
-                                else colors.onSurfaceVariant.copy(alpha = 0.2f),
+                                color = if (index == pagerState.currentPage) dotColors.primary
+                                else if (pagerState.currentPage == PAGE_WELCOME) Color.White.copy(alpha = 0.4f)
+                                else dotColors.onSurfaceVariant.copy(alpha = 0.2f),
                                 shape = CircleShape,
                             ),
                     )
                 }
             }
         }
+    }
+}
+
+/** Forces dark status bar icons while [enabled], then puts back what was there. */
+@Composable
+private fun DarkStatusBarIcons(enabled: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, enabled) {
+        val window = (view.context as? Activity)?.window
+        if (!enabled || window == null) return@DisposableEffect onDispose {}
+        val controller = WindowCompat.getInsetsController(window, view)
+        val previous = controller.isAppearanceLightStatusBars
+        controller.isAppearanceLightStatusBars = true
+        onDispose { controller.isAppearanceLightStatusBars = previous }
     }
 }
