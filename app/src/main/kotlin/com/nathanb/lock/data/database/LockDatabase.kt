@@ -130,6 +130,7 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         // "Allow only these apps" mode (defaults must match @ColumnInfo in Models.kt)
         db.execSQL("ALTER TABLE `profiles` ADD COLUMN `appMode` TEXT NOT NULL DEFAULT 'block'")
         db.execSQL("ALTER TABLE `profiles` ADD COLUMN `allowedPackages` TEXT NOT NULL DEFAULT '[]'")
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `blockNotifications` INTEGER NOT NULL DEFAULT 0")
     }
 }
 

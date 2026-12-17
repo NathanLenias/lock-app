@@ -74,6 +74,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.nathanb.lock.R
+import com.nathanb.lock.ui.screens.profile.BlockNotificationsRow
 import com.nathanb.lock.ui.screens.profile.appsSentence
 import com.nathanb.lock.ui.screens.profile.appListTitle
 import com.nathanb.lock.data.model.listedPackages
@@ -311,6 +312,11 @@ fun ProfileDetailScreen(
                 onClick = {
                     onEditWebsites(profileId, !websitesServiceOn && profile.blockedDomains.isEmpty())
                 },
+            )
+
+            BlockNotificationsRow(
+                checked = profile.blockNotifications,
+                onCheckedChange = { viewModel.setProfileBlockNotifications(profileId, it) },
             )
 
             // Duration (no-escape only)

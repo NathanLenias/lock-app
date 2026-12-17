@@ -62,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
+import androidx.compose.ui.draw.scale
+import com.nathanb.lock.ui.screens.profile.BlockNotificationsRow
 import androidx.compose.ui.platform.LocalContext
 import com.nathanb.lock.util.AlwaysAllowedApps
 import com.nathanb.lock.ui.screens.profile.appListTitle
@@ -103,6 +105,7 @@ fun NewProfileWizardScreen(
     val selection = remember { AppSelection() }
     var durationMs by remember { mutableStateOf(DURATION_OPTIONS_MS[2]) }
     var makeDefault by remember { mutableStateOf(false) }
+    var blockNotificationsChoice by remember { mutableStateOf<Boolean?>(null) } // null = untouched
     var stepIndex by remember { mutableStateOf(0) }
 
     val isNoEscape = type == ProfileType.NO_ESCAPE
@@ -124,6 +127,7 @@ fun NewProfileWizardScreen(
     val finalMode = copied?.listMode ?: selection.mode
     val finalAppCount = copied?.listedPackages?.size ?: selection.current.count { it.value }
     // Websites have no wizard step: a copied profile brings its own, a new one starts empty.
+    val blockNotifications = blockNotificationsChoice ?: copied?.blockNotifications ?: false
     val finalDomains: List<String> = copied?.blockedDomains.orEmpty()
 
     fun goNext() {
@@ -137,6 +141,7 @@ fun NewProfileWizardScreen(
                 blockedPackages = copied?.blockedPackages ?: selection.blockedPackages,
                 allowedPackages = copied?.allowedPackages ?: selection.allowedPackages,
                 domains = finalDomains,
+                blockNotifications = blockNotifications,
                 makeDefault = makeDefault && type == ProfileType.STANDARD,
             )
             onCreated()
@@ -274,6 +279,8 @@ fun NewProfileWizardScreen(
                     durationMinutes = (durationMs / 60_000L).toInt(),
                     makeDefault = makeDefault,
                     onToggleDefault = { makeDefault = it },
+                    blockNotifications = blockNotifications,
+                    onToggleBlockNotifications = { blockNotificationsChoice = it },
                 )
             }
         }
@@ -616,6 +623,8 @@ private fun StepRecap(
     durationMinutes: Int,
     makeDefault: Boolean,
     onToggleDefault: (Boolean) -> Unit,
+    blockNotifications: Boolean,
+    onToggleBlockNotifications: (Boolean) -> Unit,
 ) {
     val colors = LockTheme.colors
     Column(
@@ -659,10 +668,12 @@ private fun StepRecap(
                 Switch(
                     checked = makeDefault,
                     onCheckedChange = onToggleDefault,
+                    modifier = Modifier.scale(0.8f),
                     colors = SwitchDefaults.colors(checkedTrackColor = colors.primary, checkedThumbColor = colors.cardContainer),
                 )
             }
         }
+        BlockNotificationsRow(checked = blockNotifications, onCheckedChange = onToggleBlockNotifications)
     }
 }
 

@@ -149,6 +149,7 @@ object BackupManager {
                     if (profile.blockedDomains.isNotEmpty()) {
                         put("blockedDomains", JSONArray(profile.blockedDomains))
                     }
+                    if (profile.blockNotifications) put("blockNotifications", true)
                     if (profile.appMode != AppListMode.BLOCK.value) put("appMode", profile.appMode)
                     if (profile.allowedPackages.isNotEmpty()) {
                         put("allowedPackages", JSONArray(profile.allowedPackages))
@@ -235,6 +236,7 @@ object BackupManager {
                 blockedDomains = (0 until domains.length()).map { domains.getString(it) },
                 appMode = obj.optString("appMode", AppListMode.BLOCK.value),
                 allowedPackages = (0 until allowed.length()).map { allowed.getString(it) },
+                blockNotifications = obj.optBoolean("blockNotifications", false),
             )
         }
     }

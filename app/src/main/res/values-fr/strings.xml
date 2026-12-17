@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Lock</string>
     <string name="accessibility_service_description">Lock utilise ce service pour détecter les apps en cours d\'utilisation et bloquer celles que vous avez sélectionnées pendant vos sessions de concentration.</string>
     <string name="website_service_label">Lock : sites web</string>
@@ -666,7 +666,8 @@
     <string name="schedule_pause_count_decrease">Moins de pauses</string>
     <string name="schedule_pause_count_increase">Plus de pauses</string>
     <string name="schedule_pause_count_hint">Une fois la limite atteinte, votre tag n\'ouvre plus de pause jusqu\'à la prochaine période du planning.</string>
-    <plurals name="schedule_pause_count_unit">
+    <!-- The number is shown next to it, in its own size -->
+    <plurals name="schedule_pause_count_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">pause</item>
         <item quantity="other">pauses</item>
         <item quantity="many">pauses</item>
@@ -752,4 +753,16 @@
         <item quantity="other">Session active · %1$d apps autorisées</item>
         <item quantity="many">Session active · %1$d apps autorisées</item>
     </plurals>
+
+    <!-- Notifications held during a session -->
+    <string name="notif_hold_title">Bloquer les notifications</string>
+    <string name="notif_hold_subtitle">Celles des apps bloquées, pendant la session</string>
+    <string name="notif_hold_info_cd">Comment fonctionne le blocage des notifications</string>
+    <string name="notif_hold_access_lost">Autorisation retirée, notifications non bloquées</string>
+    <string name="notif_hold_open_settings">Ouvrir les réglages</string>
+    <string name="notif_hold_info_title">Notifications en attente</string>
+    <string name="notif_hold_info_body">Pendant une session, les notifications des applications bloquées sont mises de côté. Elles réapparaissent dès le déblocage. Rien n\'est supprimé.</string>
+    <string name="notif_hold_access_title">Autoriser l\'accès aux notifications</string>
+    <string name="notif_hold_access_body">Lock en a besoin pour mettre les notifications en attente. Tout reste sur votre téléphone.</string>
+    <string name="notif_hold_access_later">Pas maintenant</string>
 </resources>

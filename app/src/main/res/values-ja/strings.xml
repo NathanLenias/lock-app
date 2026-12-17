@@ -710,4 +710,16 @@
     <plurals name="notification_session_active_allowed">
         <item quantity="other">セッション進行中・%1$d個のアプリを許可</item>
     </plurals>
+
+    <!-- Notifications held during a session -->
+    <string name="notif_hold_title">通知をブロック</string>
+    <string name="notif_hold_subtitle">セッション中、ブロックしたアプリの通知</string>
+    <string name="notif_hold_info_cd">通知ブロックの仕組み</string>
+    <string name="notif_hold_access_lost">権限がオフのため、通知はブロックされていません</string>
+    <string name="notif_hold_open_settings">設定を開く</string>
+    <string name="notif_hold_info_title">保留中の通知</string>
+    <string name="notif_hold_info_body">セッション中、ブロックしたアプリの通知は保留されます。解除するとすぐに再表示されます。削除される通知はありません。</string>
+    <string name="notif_hold_access_title">通知へのアクセスを許可</string>
+    <string name="notif_hold_access_body">通知を保留するために必要です。データはすべてスマートフォン内に残ります。</string>
+    <string name="notif_hold_access_later">今はしない</string>
 </resources>

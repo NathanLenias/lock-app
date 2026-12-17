@@ -12,7 +12,6 @@ import com.nathanb.lock.LockApplication
 import com.nathanb.lock.data.model.BlockRule
 import com.nathanb.lock.util.AlwaysAllowedApps
 import com.nathanb.lock.util.AppPinning
-import com.nathanb.lock.util.Constants
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,12 +35,7 @@ class AppBlockerService : AccessibilityService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var blockRule = BlockRule()
-
-    /** Never blocked, whatever the rule says. Resolved again for each session (see below). */
-    private var alwaysAllowed: Set<String> = Constants.WHITELISTED_PACKAGES
-
-    /** Packages looked up in the launcher during this session: app -> has an icon there. */
-    private val launchable = mutableMapOf<String, Boolean>()
+    private val targets by lazy { BlockTargets(this) }
     private var isEmergencyPaused = false
     private var isNoEscapeSession = false
     private var sessionStartTime: Long? = null
@@ -74,9 +68,7 @@ class AppBlockerService : AccessibilityService() {
         val app = application as LockApplication
         scope.launch {
             app.repository.blockRule.collect { rule ->
-                // The default dialer or launcher may have changed since the last session.
-                alwaysAllowed = AlwaysAllowedApps.resolve(this@AppBlockerService)
-                launchable.clear()
+                targets.refresh()
                 blockRule = rule
                 if (BuildConfig.DEBUG) {
                     Log.d(TAG, "Block rule updated: ${rule.blocked.size} blocked, allowed only: ${rule.allowedOnly?.size}")
@@ -133,12 +125,7 @@ class AppBlockerService : AccessibilityService() {
         }
     }
 
-    private fun isBlocked(packageName: String): Boolean =
-        packageName !in alwaysAllowed && blockRule.blocks(packageName, ::isLaunchable)
-
-    private fun isLaunchable(packageName: String): Boolean = launchable.getOrPut(packageName) {
-        packageManager.getLaunchIntentForPackage(packageName) != null
-    }
+    private fun isBlocked(packageName: String): Boolean = targets.isBlocked(blockRule, packageName)
 
     /**
      * Blocking only reacts to windows opening. When it starts again while a blocked app is

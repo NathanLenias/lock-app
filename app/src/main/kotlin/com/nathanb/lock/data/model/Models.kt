@@ -31,6 +31,8 @@ data class Profile(
     @ColumnInfo(defaultValue = "block") val appMode: String = AppListMode.BLOCK.value,
     /** Kept apart from [blockedPackages], so switching modes back and forth loses nothing. */
     @ColumnInfo(defaultValue = "[]") val allowedPackages: List<String> = emptyList(),
+    /** Hold the notifications of blocked apps until the session ends (NotificationHoldService). */
+    @ColumnInfo(defaultValue = "0") val blockNotifications: Boolean = false,
 )
 
 @Entity(tableName = "sessions", indices = [Index("startTime")])

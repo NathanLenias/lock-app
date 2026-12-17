@@ -710,4 +710,16 @@
     <plurals name="notification_session_active_allowed">
         <item quantity="other">세션 진행 중 · 앱 %1$d개 허용됨</item>
     </plurals>
+
+    <!-- Notifications held during a session -->
+    <string name="notif_hold_title">알림 차단</string>
+    <string name="notif_hold_subtitle">세션 중 차단된 앱의 알림</string>
+    <string name="notif_hold_info_cd">알림 차단 작동 방식</string>
+    <string name="notif_hold_access_lost">권한이 해제되어 알림이 차단되지 않습니다</string>
+    <string name="notif_hold_open_settings">설정 열기</string>
+    <string name="notif_hold_info_title">대기 중인 알림</string>
+    <string name="notif_hold_info_body">세션 중에는 차단된 앱의 알림이 보류됩니다. 해제하면 바로 다시 나타납니다. 삭제되는 알림은 없습니다.</string>
+    <string name="notif_hold_access_title">알림 액세스 허용</string>
+    <string name="notif_hold_access_body">알림을 보류하려면 필요합니다. 모든 정보는 휴대전화에만 남습니다.</string>
+    <string name="notif_hold_access_later">나중에</string>
 </resources>

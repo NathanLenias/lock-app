@@ -6,6 +6,7 @@ import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
 import com.nathanb.lock.data.model.blockRule
+import com.nathanb.lock.data.model.notificationRule
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -76,6 +77,15 @@ object ScheduleWindowCalculator {
         profilesById: Map<Long, Profile>,
     ): BlockRule = activeProfiles(occurrences, consumedKeys, links, profilesById)
         .fold(BlockRule()) { rule, profile -> rule + profile.blockRule }
+
+    /** Notification counterpart of [activeRule], from the profiles that hold notifications. */
+    fun activeNotificationRule(
+        occurrences: List<Occurrence>,
+        consumedKeys: Set<String>,
+        links: List<ScheduleProfileLink>,
+        profilesById: Map<Long, Profile>,
+    ): BlockRule = activeProfiles(occurrences, consumedKeys, links, profilesById)
+        .fold(BlockRule()) { rule, profile -> rule + profile.notificationRule }
 
     /** Website hosts counterpart of [activeRule], same window and profile rules. */
     fun activeDomains(

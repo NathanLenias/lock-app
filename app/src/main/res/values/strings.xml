@@ -732,4 +732,16 @@
         <item quantity="one">Session active · %1$d app allowed</item>
         <item quantity="other">Session active · %1$d apps allowed</item>
     </plurals>
+
+    <!-- Notifications held during a session -->
+    <string name="notif_hold_title">Block notifications</string>
+    <string name="notif_hold_subtitle">From blocked apps, during the session</string>
+    <string name="notif_hold_info_cd">How notification blocking works</string>
+    <string name="notif_hold_access_lost">Access removed, notifications not blocked</string>
+    <string name="notif_hold_open_settings">Open settings</string>
+    <string name="notif_hold_info_title">Notifications on hold</string>
+    <string name="notif_hold_info_body">During a session, notifications from blocked apps are set aside. They reappear as soon as you unlock. Nothing is deleted.</string>
+    <string name="notif_hold_access_title">Allow notification access</string>
+    <string name="notif_hold_access_body">Lock needs it to put notifications on hold. Everything stays on your phone.</string>
+    <string name="notif_hold_access_later">Not now</string>
 </resources>

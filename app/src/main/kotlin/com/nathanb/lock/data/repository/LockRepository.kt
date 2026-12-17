@@ -32,6 +32,7 @@ import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
 import com.nathanb.lock.data.model.Session
 import com.nathanb.lock.data.model.blockRule
+import com.nathanb.lock.data.model.notificationRule
 import com.nathanb.lock.schedule.ScheduleWindowCalculator
 import java.time.ZonedDateTime
 import com.nathanb.lock.ui.theme.ThemeMode
@@ -47,6 +48,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -101,6 +103,10 @@ class LockRepository(
 
         /** Only apps left open by the covering windows; absent = no "allow only" profile. */
         val SCHEDULED_ALLOWED = stringPreferencesKey("scheduled_allowed_packages")
+
+        /** Same pair for the notifications held by the covering windows. */
+        val SCHEDULED_MUTED = stringPreferencesKey("scheduled_muted_packages")
+        val SCHEDULED_MUTED_ALLOWED = stringPreferencesKey("scheduled_muted_allowed_packages")
         val IS_SCHEDULE_ORIGIN = booleanPreferencesKey("is_schedule_origin")
         val CONSUMED_WINDOWS = stringPreferencesKey("consumed_windows")
         val PAUSED_UNTIL = longPreferencesKey("schedule_paused_until")
@@ -128,6 +134,8 @@ class LockRepository(
     private val _blockRule = MutableStateFlow(BlockRule())
     val blockRule: StateFlow<BlockRule> = _blockRule.asStateFlow()
 
+    private val sessionNotificationRule = MutableStateFlow<BlockRule?>(null)
+
     // Blocked website hosts — observed by WebsiteBlockerService (same lifecycle as packages)
     private val _blockedDomains = MutableStateFlow<Set<String>>(emptySet())
     val blockedDomains: StateFlow<Set<String>> = _blockedDomains.asStateFlow()
@@ -146,6 +154,15 @@ class LockRepository(
     val emergencyPauseEndsAt: StateFlow<Long> = _emergencyPauseEndsAt.asStateFlow()
 
     private var emergencyPauseJob: Job? = null
+
+    /**
+     * Apps whose notifications are held right now, observed by NotificationHoldService. Empty
+     * outside sessions and during an emergency pause; null until the state is read from disk.
+     */
+    val notificationRule: Flow<BlockRule?> =
+        combine(sessionNotificationRule, _emergencyPause) { rule, paused ->
+            if (rule != null && paused) BlockRule() else rule
+        }.distinctUntilChanged()
 
     /**
      * Spends one emergency unlock and pauses blocking for the configured duration.
@@ -196,7 +213,11 @@ class LockRepository(
     )
 
     /** What the covering scheduled windows block, as last written by the ScheduleManager. */
-    private data class ScheduledTargets(val rule: BlockRule, val domains: Set<String>)
+    private data class ScheduledTargets(
+        val rule: BlockRule,
+        val domains: Set<String>,
+        val notificationRule: BlockRule,
+    )
 
     private fun Preferences.toScheduledTargets() = ScheduledTargets(
         rule = BlockRule(
@@ -204,6 +225,10 @@ class LockRepository(
             allowedOnly = this[Keys.SCHEDULED_ALLOWED]?.let(::decodeStringSet),
         ),
         domains = decodeStringSet(this[Keys.SCHEDULED_DOMAINS]),
+        notificationRule = BlockRule(
+            blocked = decodeStringSet(this[Keys.SCHEDULED_MUTED]),
+            allowedOnly = this[Keys.SCHEDULED_MUTED_ALLOWED]?.let(::decodeStringSet),
+        ),
     )
 
     val isSetupCompleted: Flow<Boolean> = dataStore.data.map { prefs ->
@@ -235,15 +260,18 @@ class LockRepository(
                     if (!state.isLocked) {
                         _blockRule.value = BlockRule()
                         _blockedDomains.value = emptySet()
+                        sessionNotificationRule.value = BlockRule()
                     } else if (state.isScheduleOrigin) {
                         // The scheduled targets already include the carrier profile for as
                         // long as its own window lasts: adding it here would outlive it.
                         _blockRule.value = scheduled.rule
                         _blockedDomains.value = scheduled.domains
+                        sessionNotificationRule.value = scheduled.notificationRule
                     } else {
                         val profile = state.activeProfileId?.let { profileDao.getById(it) }
                         _blockRule.value = profile?.blockRule ?: BlockRule()
                         _blockedDomains.value = profile?.blockedDomains.orEmpty().toSet()
+                        sessionNotificationRule.value = profile?.notificationRule ?: BlockRule()
                     }
                 }
         }
@@ -342,6 +370,8 @@ class LockRepository(
             it.remove(Keys.SCHEDULED_PACKAGES)
             it.remove(Keys.SCHEDULED_DOMAINS)
             it.remove(Keys.SCHEDULED_ALLOWED)
+            it.remove(Keys.SCHEDULED_MUTED)
+            it.remove(Keys.SCHEDULED_MUTED_ALLOWED)
             it.remove(Keys.IS_SCHEDULE_ORIGIN)
             if (consumedToAdd.isNotEmpty()) {
                 val current = decodeStringSet(it[Keys.CONSUMED_WINDOWS])
@@ -447,6 +477,7 @@ class LockRepository(
         packages: Set<String>,
         domains: Set<String> = emptySet(),
         allowedOnly: Set<String>? = null,
+        notificationRule: BlockRule = BlockRule(),
     ) {
         val now = System.currentTimeMillis()
         val sessionId = sessionDao.insert(
@@ -459,7 +490,7 @@ class LockRepository(
             prefs[Keys.ACTIVE_SESSION_ID] = sessionId
             prefs[Keys.IS_NO_ESCAPE] = false
             prefs[Keys.IS_SCHEDULE_ORIGIN] = true
-            prefs.setScheduledTargets(packages, domains, allowedOnly)
+            prefs.setScheduledTargets(packages, domains, allowedOnly, notificationRule)
             prefs.remove(Keys.LOCK_DURATION_MS)
             prefs[Keys.EMERGENCY_UNLOCKS] =
                 prefs[Keys.MAX_EMERGENCY_UNLOCKS_SETTING] ?: Constants.DEFAULT_MAX_EMERGENCY_UNLOCKS
@@ -471,19 +502,25 @@ class LockRepository(
         packages: Set<String>,
         domains: Set<String> = emptySet(),
         allowedOnly: Set<String>? = null,
+        notificationRule: BlockRule = BlockRule(),
     ) {
-        dataStore.edit { prefs -> prefs.setScheduledTargets(packages, domains, allowedOnly) }
+        dataStore.edit { prefs -> prefs.setScheduledTargets(packages, domains, allowedOnly, notificationRule) }
     }
 
     private fun MutablePreferences.setScheduledTargets(
         packages: Set<String>,
         domains: Set<String>,
         allowedOnly: Set<String>?,
+        notificationRule: BlockRule,
     ) {
         this[Keys.SCHEDULED_PACKAGES] = encodeStringSet(packages)
         this[Keys.SCHEDULED_DOMAINS] = encodeStringSet(domains)
         if (allowedOnly == null) remove(Keys.SCHEDULED_ALLOWED)
         else this[Keys.SCHEDULED_ALLOWED] = encodeStringSet(allowedOnly)
+        this[Keys.SCHEDULED_MUTED] = encodeStringSet(notificationRule.blocked)
+        val mutedAllowed = notificationRule.allowedOnly
+        if (mutedAllowed == null) remove(Keys.SCHEDULED_MUTED_ALLOWED)
+        else this[Keys.SCHEDULED_MUTED_ALLOWED] = encodeStringSet(mutedAllowed)
     }
 
     suspend fun getConsumedWindowKeys(): Set<String> =
@@ -600,6 +637,7 @@ class LockRepository(
         blockedDomains: List<String> = emptyList(),
         appMode: AppListMode = AppListMode.BLOCK,
         allowedPackages: List<String> = emptyList(),
+        blockNotifications: Boolean = false,
     ): Long {
         val isFirst = profileDao.getAllOnce().isEmpty()
         return profileDao.insert(
@@ -613,6 +651,7 @@ class LockRepository(
                 blockedDomains = blockedDomains,
                 appMode = appMode.value,
                 allowedPackages = allowedPackages,
+                blockNotifications = blockNotifications,
             )
         )
     }
@@ -781,6 +820,11 @@ class LockRepository(
     suspend fun setProfileContinuity(profileId: Long, enabled: Boolean) {
         val profile = profileDao.getById(profileId) ?: return
         profileDao.update(profile.copy(continuity = enabled))
+    }
+
+    suspend fun setProfileBlockNotifications(profileId: Long, enabled: Boolean) {
+        val profile = profileDao.getById(profileId) ?: return
+        profileDao.update(profile.copy(blockNotifications = enabled))
     }
 
     suspend fun setProfileDomains(profileId: Long, domains: List<String>) {

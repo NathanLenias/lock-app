@@ -108,6 +108,8 @@ class ScheduleManager(
         val profilesById = repository.profiles.first().associateBy { it.id }
         val occurrences = ScheduleWindowCalculator.coveringOccurrences(schedules, now)
         val rule = ScheduleWindowCalculator.activeRule(occurrences, consumed, links, profilesById)
+        val notificationRule =
+            ScheduleWindowCalculator.activeNotificationRule(occurrences, consumed, links, profilesById)
         val domainUnion = ScheduleWindowCalculator.activeDomains(occurrences, consumed, links, profilesById)
 
         // A running pause suspends every scheduled block; the resume alarm below brings it
@@ -135,13 +137,17 @@ class ScheduleManager(
                     it.scheduleId in activeIds && profilesById.containsKey(it.profileId)
                 }?.profileId
                 if (firstProfileId != null) {
-                    repository.startScheduledSession(firstProfileId, rule.blocked, domainUnion, rule.allowedOnly)
+                    repository.startScheduledSession(
+                        firstProfileId, rule.blocked, domainUnion, rule.allowedOnly, notificationRule,
+                    )
                     effects.startSessionNotifier()
                 }
             }
             shouldBlock && state.isLocked && state.isScheduleOrigin -> {
                 // Overlap changed while a scheduled session runs: refresh the union.
-                repository.updateScheduledPackages(rule.blocked, domainUnion, rule.allowedOnly)
+                repository.updateScheduledPackages(
+                    rule.blocked, domainUnion, rule.allowedOnly, notificationRule,
+                )
             }
             // union non-empty + manual/NFC session active: window is ignored (spec).
             // union empty + not locked, or + manual session: nothing to do.

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "18af8ea03edbde0b00b488755507b299",
+    "identityHash": "8845515eade384d8a1cdea149988d9c2",
     "entities": [
       {
         "tableName": "profiles",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `blockedPackages` TEXT NOT NULL, `type` TEXT NOT NULL DEFAULT 'standard', `isDefault` INTEGER NOT NULL DEFAULT 0, `durationMs` INTEGER, `continuity` INTEGER NOT NULL DEFAULT 0, `blockedDomains` TEXT NOT NULL DEFAULT '[]', `appMode` TEXT NOT NULL DEFAULT 'block', `allowedPackages` TEXT NOT NULL DEFAULT '[]')",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `blockedPackages` TEXT NOT NULL, `type` TEXT NOT NULL DEFAULT 'standard', `isDefault` INTEGER NOT NULL DEFAULT 0, `durationMs` INTEGER, `continuity` INTEGER NOT NULL DEFAULT 0, `blockedDomains` TEXT NOT NULL DEFAULT '[]', `appMode` TEXT NOT NULL DEFAULT 'block', `allowedPackages` TEXT NOT NULL DEFAULT '[]', `blockNotifications` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "id",
@@ -72,6 +72,13 @@
             "affinity": "TEXT",
             "notNull": true,
             "defaultValue": "'[]'"
+          },
+          {
+            "fieldPath": "blockNotifications",
+            "columnName": "blockNotifications",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           }
         ],
         "primaryKey": {
@@ -352,7 +359,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '18af8ea03edbde0b00b488755507b299')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8845515eade384d8a1cdea149988d9c2')"
     ]
   }
 }

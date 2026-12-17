@@ -56,5 +56,8 @@ val Profile.blockRule: BlockRule
         AppListMode.ALLOW -> BlockRule(allowedOnly = allowedPackages.toSet())
     }
 
+/** The apps whose notifications wait for the end of the session; empty when the option is off. */
+val Profile.notificationRule: BlockRule get() = if (blockNotifications) blockRule else BlockRule()
+
 /** True when starting this profile would block no app and no website. */
 val Profile.blocksNothing: Boolean get() = blockRule.isEmpty && blockedDomains.isEmpty()

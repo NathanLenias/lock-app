@@ -848,11 +848,13 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         blockedPackages: List<String>,
         allowedPackages: List<String>,
         domains: List<String>,
+        blockNotifications: Boolean,
         makeDefault: Boolean,
     ) {
         viewModelScope.launch {
             val id = repository.createProfile(
                 name, blockedPackages, type, durationMs, domains, appMode, allowedPackages,
+                blockNotifications,
             )
             if (makeDefault && type == ProfileType.STANDARD) {
                 repository.setDefaultProfile(id)
@@ -869,6 +871,10 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setProfileDuration(profileId: Long, durationMs: Long) {
         viewModelScope.launch { repository.setProfileDuration(profileId, durationMs) }
+    }
+
+    fun setProfileBlockNotifications(profileId: Long, enabled: Boolean) {
+        viewModelScope.launch { repository.setProfileBlockNotifications(profileId, enabled) }
     }
 
     fun setProfileContinuity(profileId: Long, enabled: Boolean) {
