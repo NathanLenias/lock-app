@@ -1,17 +1,15 @@
 package com.nathanb.lock.ui.screens.onboarding
 
 import android.app.Activity
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +36,7 @@ import com.nathanb.lock.ui.theme.LightLockColors
 import com.nathanb.lock.ui.theme.LockTheme
 import com.nathanb.lock.ui.viewmodel.LockViewModel
 import com.nathanb.lock.util.PermissionHelper
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private const val PAGE_WELCOME = 0
@@ -48,6 +48,10 @@ private const val PAGE_APPS = 5
 private const val PAGE_NFC = 6
 private const val PAGE_DONE = 7
 private const val PAGE_COUNT = 8
+private val ILLUSTRATED_PAGES = PAGE_SCAN..PAGE_STEPS
+
+/** Slower than the pager's default, which is over before the eye can follow it. */
+private val PAGE_TURN = tween<Float>(durationMillis = 480, easing = FastOutSlowInEasing)
 
 @Composable
 fun OnboardingScreen(
@@ -104,15 +108,22 @@ fun OnboardingScreen(
         }
     }
 
+    val view = LocalView.current
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.drop(1).collect {
+            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+
     BackHandler(enabled = pagerState.currentPage >= PAGE_SCAN) {
         scope.launch {
-            pagerState.animateScrollToPage(pagerState.currentPage - 1)
+            pagerState.animateScrollToPage(pagerState.currentPage - 1, animationSpec = PAGE_TURN)
         }
     }
 
     fun goNext() {
         scope.launch {
-            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+            pagerState.animateScrollToPage(pagerState.currentPage + 1, animationSpec = PAGE_TURN)
         }
     }
 
@@ -131,7 +142,7 @@ fun OnboardingScreen(
     }
 
     // The illustrated pages are light in both themes: dots and status bar icons follow.
-    val onIllustratedPage = pagerState.currentPage in PAGE_SCAN..PAGE_STEPS
+    val onIllustratedPage = pagerState.currentPage in ILLUSTRATED_PAGES
     val dotColors = if (onIllustratedPage) LightLockColors else colors
     DarkStatusBarIcons(enabled = onIllustratedPage)
 
@@ -147,9 +158,9 @@ fun OnboardingScreen(
         ) { page ->
             when (page) {
                 PAGE_WELCOME -> WelcomePage(onNext = ::goNext)
-                PAGE_SCAN -> ScanStepPage(onNext = ::goNext)
-                PAGE_MOMENT -> MomentStepPage(onNext = ::goNext)
-                PAGE_STEPS -> StepsStepPage(onNext = ::goNext)
+                PAGE_SCAN -> ScanStepPage(rememberPageMotion(pagerState, page), onNext = ::goNext)
+                PAGE_MOMENT -> MomentStepPage(rememberPageMotion(pagerState, page), onNext = ::goNext)
+                PAGE_STEPS -> StepsStepPage(rememberPageMotion(pagerState, page), onNext = ::goNext)
                 PAGE_PERMISSIONS -> PermissionsPage(onNext = ::goNext)
                 PAGE_APPS -> AppPickerPage(
                     viewModel = viewModel,
@@ -180,26 +191,16 @@ fun OnboardingScreen(
 
         // Hide dots on completion page
         if (pagerState.currentPage < PAGE_DONE) {
-            Row(
+            PagerDots(
+                pagerState = pagerState,
+                count = PAGE_COUNT - 1,
+                activeColor = dotColors.primary,
+                inactiveColor = if (pagerState.currentPage == PAGE_WELCOME) Color.White.copy(alpha = 0.4f)
+                else dotColors.onSurfaceVariant.copy(alpha = 0.2f),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 32.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                repeat(PAGE_COUNT - 1) { index ->
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(
-                                color = if (index == pagerState.currentPage) dotColors.primary
-                                else if (pagerState.currentPage == PAGE_WELCOME) Color.White.copy(alpha = 0.4f)
-                                else dotColors.onSurfaceVariant.copy(alpha = 0.2f),
-                                shape = CircleShape,
-                            ),
-                    )
-                }
-            }
+            )
         }
     }
 }

@@ -1,6 +1,10 @@
 package com.nathanb.lock.ui.screens.onboarding
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -61,10 +66,11 @@ private val SceneGreen = Color(0xFF1B7A43)
 private val STEP_TEXT_MIN_HEIGHT = 170.dp
 
 @Composable
-internal fun ScanStepPage(onNext: () -> Unit) {
+internal fun ScanStepPage(motion: PageMotion, onNext: () -> Unit) {
     IllustratedPage(
         title = stringResource(R.string.onboarding_scan_title),
         description = stringResource(R.string.onboarding_scan_desc),
+        motion = motion,
         onNext = onNext,
     ) {
         BubbleScene(R.drawable.onboarding_scan) {
@@ -74,17 +80,18 @@ internal fun ScanStepPage(onNext: () -> Unit) {
                 background = LockTheme.colors.lockedPrimary,
                 iconTint = Color.White,
                 textColor = Color.White,
-                modifier = Modifier.startAtFraction(0.5f),
+                modifier = Modifier.startAtFraction(0.5f).popIn(motion.isInPlace),
             )
         }
     }
 }
 
 @Composable
-internal fun MomentStepPage(onNext: () -> Unit) {
+internal fun MomentStepPage(motion: PageMotion, onNext: () -> Unit) {
     IllustratedPage(
         title = stringResource(R.string.onboarding_moment_title),
         description = stringResource(R.string.onboarding_moment_desc),
+        motion = motion,
         onNext = onNext,
     ) {
         BubbleScene(R.drawable.onboarding_moment) {
@@ -94,17 +101,18 @@ internal fun MomentStepPage(onNext: () -> Unit) {
                 background = Color.White,
                 iconTint = SceneGreen,
                 textColor = LockTheme.colors.onSurface,
-                modifier = Modifier.startAtFraction(0.72f),
+                modifier = Modifier.startAtFraction(0.72f).popIn(motion.isInPlace),
             )
         }
     }
 }
 
 @Composable
-internal fun StepsStepPage(onNext: () -> Unit) {
+internal fun StepsStepPage(motion: PageMotion, onNext: () -> Unit) {
     IllustratedPage(
         title = stringResource(R.string.onboarding_steps_title),
         description = stringResource(R.string.onboarding_steps_desc),
+        motion = motion,
         onNext = onNext,
     ) {
         Box(Modifier.aspectRatio(STEPS_IMAGE_WIDTH / STEPS_IMAGE_HEIGHT)) {
@@ -114,7 +122,7 @@ internal fun StepsStepPage(onNext: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit,
             )
-            FootstepsToTag(Modifier.fillMaxSize())
+            FootstepsToTag(walking = motion.isInPlace, Modifier.fillMaxSize())
         }
     }
 }
@@ -128,6 +136,7 @@ internal fun StepsStepPage(onNext: () -> Unit) {
 private fun IllustratedPage(
     title: String,
     description: String,
+    motion: PageMotion,
     onNext: () -> Unit,
     scene: @Composable () -> Unit,
 ) {
@@ -149,9 +158,9 @@ private fun IllustratedPage(
                     horizontalArrangement = Arrangement.spacedBy(32.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { scene() }
+                    Box(Modifier.weight(1f).fillMaxHeight().then(motion.scene()), contentAlignment = Alignment.Center) { scene() }
                     Column(Modifier.weight(1f)) {
-                        StepText(title, description, Modifier.weight(1f, fill = false))
+                        StepText(title, description, Modifier.weight(1f, fill = false).then(motion.text()))
                         Spacer(Modifier.height(20.dp))
                         OnboardingButton(text = stringResource(R.string.onboarding_continue), onClick = onNext)
                     }
@@ -166,6 +175,7 @@ private fun IllustratedPage(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
+                            .then(motion.scene())
                             .padding(horizontal = 14.dp, vertical = 16.dp),
                         contentAlignment = Alignment.Center,
                     ) { scene() }
@@ -177,7 +187,9 @@ private fun IllustratedPage(
                         StepText(
                             title,
                             description,
-                            Modifier.heightIn(min = minOf(STEP_TEXT_MIN_HEIGHT, maxTextHeight), max = maxTextHeight),
+                            Modifier
+                                .heightIn(min = minOf(STEP_TEXT_MIN_HEIGHT, maxTextHeight), max = maxTextHeight)
+                                .then(motion.text()),
                         )
                         Spacer(Modifier.height(28.dp))
                         OnboardingButton(text = stringResource(R.string.onboarding_continue), onClick = onNext)
@@ -283,19 +295,30 @@ private val FOOTSTEPS = listOf(
 )
 private const val FOOTSTEP_FLATTENING = 0.62f
 
+private const val WALK_DURATION_MS = 900
+
+/** Draws the path step by step once [walking], then the waves of the tag it leads to. */
 @Composable
-private fun FootstepsToTag(modifier: Modifier = Modifier) {
+private fun FootstepsToTag(walking: Boolean, modifier: Modifier = Modifier) {
+    // One unit per footstep, one more for the waves.
+    val walked by animateFloatAsState(
+        targetValue = if (walking) FOOTSTEPS.size + 1f else 0f,
+        animationSpec = if (walking) tween(WALK_DURATION_MS, delayMillis = 150, easing = LinearEasing) else snap(),
+        label = "footsteps",
+    )
     Canvas(modifier) {
         val unit = size.width / STEPS_IMAGE_WIDTH
-        FOOTSTEPS.forEach { (position, width) ->
+        FOOTSTEPS.forEachIndexed { index, (position, width) ->
             drawOval(
                 color = SceneGreen,
+                alpha = (walked - index).coerceIn(0f, 1f),
                 topLeft = position * unit,
                 size = Size(width, width * FOOTSTEP_FLATTENING) * unit,
             )
         }
+        val waves = (walked - FOOTSTEPS.size).coerceIn(0f, 1f)
         val wave = Stroke(width = 1.6f * unit)
-        drawOval(Color.White.copy(alpha = 0.9f), Offset(230.4f, 82.7f) * unit, Size(17.2f, 20f) * unit, style = wave)
-        drawOval(Color.White.copy(alpha = 0.5f), Offset(226.1f, 77.7f) * unit, Size(25.8f, 30f) * unit, style = wave)
+        drawOval(Color.White.copy(alpha = 0.9f * waves), Offset(230.4f, 82.7f) * unit, Size(17.2f, 20f) * unit, style = wave)
+        drawOval(Color.White.copy(alpha = 0.5f * waves), Offset(226.1f, 77.7f) * unit, Size(25.8f, 30f) * unit, style = wave)
     }
 }
