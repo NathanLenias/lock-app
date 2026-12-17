@@ -135,7 +135,6 @@
     <string name="app_picker_title">차단할 앱</string>
     <string name="app_picker_search">앱 검색…</string>
     <string name="app_picker_suggestions">추천</string>
-    <string name="app_picker_blocked_count">차단된 앱 %d개</string>
     <string name="app_picker_expand">탭하여 펼치기</string>
     <string name="app_picker_collapse">탭하여 접기</string>
     <string name="app_picker_no_blocked">차단된 앱 없음</string>
@@ -396,10 +395,7 @@
     <string name="setup_nfc_desc">휴대전화를 잠그고 해제하는 데 필요합니다</string>
     <string name="setup_nfc_cta">스캔</string>
     <string name="setup_permissions_done">권한 허용됨</string>
-    <string name="setup_apps_done_one">앱 선택됨</string>
     <string name="setup_apps_done_many">앱 선택됨</string>
-    <string name="setup_apps_done_count_one">앱 %d개 차단됨</string>
-    <string name="setup_apps_done_count_many">앱 %d개 차단됨</string>
     <string name="setup_nfc_done">NFC 태그 등록됨</string>
 
     <!-- Manual Mode -->
@@ -477,7 +473,6 @@
     <string name="profiles_manage_subtitle">차단 모드를 관리하세요</string>
     <string name="profiles_count_badge">%1$d / %2$d</string>
     <string name="profiles_max_reached_text">프로필은 최대 %d개까지 만들 수 있습니다.</string>
-    <string name="profile_row_subtitle">%1$s · 앱 %2$d개</string>
 
     <!-- New profile wizard -->
     <string name="wizard_title">새 프로필</string>
@@ -496,7 +491,6 @@
     <string name="wizard_source_scratch_title">처음부터 만들기</string>
     <string name="wizard_source_scratch_subtitle">선택된 앱 없음</string>
     <string name="wizard_source_copy_title">%s에서 복사</string>
-    <string name="wizard_source_copy_subtitle">앱 %d개</string>
     <string name="wizard_duration_info">탈출 불가 프로필입니다. 차단 시간을 선택하세요.</string>
     <string name="wizard_duration_label">차단 시간</string>
     <string name="wizard_duration_warning">한번 시작하면 타이머가 끝나기 전에는 중지할 수 없습니다.</string>
@@ -583,10 +577,9 @@
     <string name="schedule_days_required">요일을 하나 이상 선택하세요</string>
     <string name="schedule_same_time_error">시작 시간과 종료 시간이 달라야 합니다</string>
     <string name="schedule_profiles_label">차단할 프로필</string>
-    <string name="schedule_profiles_hint">선택한 프로필의 앱이 해당 시간대 동안 차단됩니다.</string>
+    <string name="schedule_profiles_hint">선택한 프로필이 이 시간대에 적용됩니다.</string>
     <string name="schedule_add_profile">프로필 추가</string>
     <string name="schedule_no_profile">프로필 없음</string>
-    <string name="schedule_profile_apps">앱 %1$d개</string>
     <string name="schedule_picker_title">차단할 프로필</string>
     <string name="schedule_picker_empty">사용할 수 있는 일반 프로필이 없습니다.</string>
     <string name="schedule_save">저장</string>
@@ -687,5 +680,34 @@
     <string name="permissions_websites_subtitle">웹사이트를 차단하기 위해 브라우저 주소를 읽습니다</string>
     <plurals name="websites_count">
         <item quantity="other">웹사이트 %1$d개</item>
+    </plurals>
+
+    <!-- Block or allow: the two ways a profile reads its app list -->
+    <string name="app_mode_block">앱 차단</string>
+    <string name="app_mode_allow">앱 허용</string>
+    <string name="app_mode_block_hint">선택한 앱만 차단됩니다.</string>
+    <string name="app_mode_allow_hint">이 앱들만 사용할 수 있습니다. 나중에 설치하는 앱을 포함해 다른 모든 앱이 차단됩니다.</string>
+    <string name="app_mode_always_open">전화, 홈 화면, Lock은 항상 사용할 수 있습니다.</string>
+    <string name="app_mode_nothing_allowed_title">모든 앱이 차단됩니다</string>
+    <string name="app_mode_nothing_allowed_body">허용된 앱이 없습니다. 세션 중에 사용할 앱을 하나 이상 선택하세요.</string>
+    <string name="app_picker_title_allowed">허용할 앱</string>
+    <string name="profile_apps_none_allowed">모두 차단됨, 허용된 앱 없음</string>
+    <string name="profile_row_summary">%1$s · %2$s</string>
+    <string name="profile_se_confirm_body_allowed">%d분 동안 허용된 앱만 사용할 수 있습니다. 끝나기 전에는 해제할 수 없습니다.</string>
+    <string name="home_status_all_blocked">모두\n차단 중</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="other">앱 %1$d개 차단됨</item>
+    </plurals>
+    <plurals name="apps_allowed_count">
+        <item quantity="other">앱 %1$d개 허용됨</item>
+    </plurals>
+    <plurals name="profile_apps_allowed_rest_blocked">
+        <item quantity="other">앱 %1$d개 허용, 나머지는 모두 차단</item>
+    </plurals>
+    <plurals name="home_status_allowed">
+        <item quantity="other">앱 %1$d개\n허용 중</item>
+    </plurals>
+    <plurals name="notification_session_active_allowed">
+        <item quantity="other">세션 진행 중 · 앱 %1$d개 허용됨</item>
     </plurals>
 </resources>

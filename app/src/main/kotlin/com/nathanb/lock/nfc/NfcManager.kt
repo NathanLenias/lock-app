@@ -17,6 +17,7 @@ import com.nathanb.lock.BuildConfig
 import com.nathanb.lock.R
 import com.nathanb.lock.data.model.EndReason
 import com.nathanb.lock.data.model.ProfileType
+import com.nathanb.lock.data.model.blocksNothing
 import com.nathanb.lock.data.repository.LockRepository
 
 /** Outcome of trying to write our routing data to a tag during pairing. */
@@ -331,7 +332,7 @@ class NfcManager(
                 profile == null -> NfcResult.Error(R.string.toast_error_no_profile)
                 // Profile exists but blocks nothing yet (onboarding app picker skipped):
                 // starting a session would lock nothing and confuse the user.
-                profile.blockedPackages.isEmpty() && profile.blockedDomains.isEmpty() ->
+                profile.blocksNothing ->
                     NfcResult.Error(R.string.toast_error_no_apps)
                 else -> {
                     repository.startLockSession(profile.id)

@@ -41,14 +41,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.nathanb.lock.R
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Check
+import com.nathanb.lock.ui.screens.profile.appCountLabel
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.ui.theme.LockTheme
 import com.nathanb.lock.ui.theme.SatoshiFamily
 import com.nathanb.lock.ui.viewmodel.InstalledApp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BlockedAppsCard(
-    blockedApps: List<InstalledApp>,
+internal fun SelectedAppsCard(
+    mode: AppListMode,
+    apps: List<InstalledApp>,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
     onRemoveApp: (String) -> Unit,
@@ -73,11 +81,11 @@ internal fun BlockedAppsCard(
                     .clickable(onClick = onToggleExpand),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                AvatarStack()
+                AvatarStack(mode)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        stringResource(R.string.app_picker_blocked_count, blockedApps.size),
+                        appCountLabel(mode, apps.size),
                         fontFamily = SatoshiFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
@@ -107,7 +115,7 @@ internal fun BlockedAppsCard(
                     Spacer(Modifier.height(12.dp))
                     HorizontalDivider(color = colors.surfaceContainer, thickness = 1.dp)
                     Spacer(Modifier.height(12.dp))
-                    if (blockedApps.isEmpty()) {
+                    if (apps.isEmpty()) {
                         Text(
                             stringResource(R.string.app_picker_no_blocked),
                             fontFamily = SatoshiFamily,
@@ -119,8 +127,9 @@ internal fun BlockedAppsCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            blockedApps.forEach { app ->
-                                BlockedChip(
+                            apps.forEach { app ->
+                                SelectedChip(
+                                    mode = mode,
                                     label = app.label,
                                     onRemove = { onRemoveApp(app.packageName) },
                                 )
@@ -134,9 +143,14 @@ internal fun BlockedAppsCard(
 }
 
 @Composable
-private fun AvatarStack() {
+private fun AvatarStack(mode: AppListMode) {
     val colors = LockTheme.colors
-    val icons = listOf(Icons.Outlined.Block, Icons.Outlined.Lock, Icons.Outlined.Shield)
+    val accent = mode.accent()
+    val icons = if (mode == AppListMode.ALLOW) {
+        listOf(Icons.Outlined.Check, Icons.Outlined.LockOpen, Icons.Outlined.VerifiedUser)
+    } else {
+        listOf(Icons.Outlined.Block, Icons.Outlined.Lock, Icons.Outlined.Shield)
+    }
 
     Box(modifier = Modifier.size(width = 68.dp, height = 36.dp)) {
         icons.forEachIndexed { index, icon ->
@@ -150,14 +164,14 @@ private fun AvatarStack() {
                                 .border(2.dp, colors.cardContainer, CircleShape)
                         } else Modifier
                     )
-                    .background(colors.lockedContainer, CircleShape)
-                    .border(1.dp, colors.lockedPrimary.copy(alpha = 0.2f), CircleShape),
+                    .background(mode.container(), CircleShape)
+                    .border(1.dp, accent.copy(alpha = 0.2f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = colors.lockedPrimary,
+                    tint = accent,
                     modifier = Modifier.size(16.dp),
                 )
             }
@@ -166,16 +180,17 @@ private fun AvatarStack() {
 }
 
 @Composable
-private fun BlockedChip(
+private fun SelectedChip(
+    mode: AppListMode,
     label: String,
     onRemove: () -> Unit,
 ) {
-    val colors = LockTheme.colors
+    val accent = mode.accent()
 
     Row(
         modifier = Modifier
             .height(32.dp)
-            .background(colors.lockedContainer, RoundedCornerShape(20.dp))
+            .background(mode.container(), RoundedCornerShape(20.dp))
             .clickable(onClick = onRemove)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -184,7 +199,7 @@ private fun BlockedChip(
         Icon(
             Icons.Default.Close,
             contentDescription = stringResource(R.string.app_picker_remove_cd, label),
-            tint = colors.lockedPrimary,
+            tint = accent,
             modifier = Modifier.size(14.dp),
         )
         Text(
@@ -192,7 +207,20 @@ private fun BlockedChip(
             fontFamily = SatoshiFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 13.sp,
-            color = colors.lockedPrimary,
+            color = accent,
         )
     }
 }
+
+/** Red for blocked apps, green for allowed ones. */
+@Composable
+private fun AppListMode.accent(): Color = when {
+    this == AppListMode.BLOCK -> LockTheme.colors.lockedPrimary
+    LockTheme.isDark -> LockTheme.colors.primary
+    else -> Color(0xFF186C37)
+}
+
+@Composable
+private fun AppListMode.container(): Color =
+    if (this == AppListMode.ALLOW) LockTheme.colors.primary.copy(alpha = 0.12f).compositeOver(LockTheme.colors.cardContainer)
+    else LockTheme.colors.lockedContainer

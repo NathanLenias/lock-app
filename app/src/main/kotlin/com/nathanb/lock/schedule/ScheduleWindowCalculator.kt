@@ -1,9 +1,11 @@
 package com.nathanb.lock.schedule
 
+import com.nathanb.lock.data.model.BlockRule
 import com.nathanb.lock.data.model.Profile
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
+import com.nathanb.lock.data.model.blockRule
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -64,31 +66,34 @@ object ScheduleWindowCalculator {
     }
 
     /**
-     * The union of blocked packages for [occurrences], excluding consumed ones.
-     * Only STANDARD profiles contribute (defensive: no-escape profiles can't be attached).
+     * The combined app rule of [occurrences], excluding consumed ones: an app blocked by any
+     * of their profiles is blocked.
      */
-    fun activePackages(
+    fun activeRule(
         occurrences: List<Occurrence>,
         consumedKeys: Set<String>,
         links: List<ScheduleProfileLink>,
         profilesById: Map<Long, Profile>,
-    ): Set<String> = activeTargets(occurrences, consumedKeys, links, profilesById) { it.blockedPackages }
+    ): BlockRule = activeProfiles(occurrences, consumedKeys, links, profilesById)
+        .fold(BlockRule()) { rule, profile -> rule + profile.blockRule }
 
-    /** Website hosts counterpart of [activePackages], same window and profile rules. */
+    /** Website hosts counterpart of [activeRule], same window and profile rules. */
     fun activeDomains(
         occurrences: List<Occurrence>,
         consumedKeys: Set<String>,
         links: List<ScheduleProfileLink>,
         profilesById: Map<Long, Profile>,
-    ): Set<String> = activeTargets(occurrences, consumedKeys, links, profilesById) { it.blockedDomains }
+    ): Set<String> = activeProfiles(occurrences, consumedKeys, links, profilesById)
+        .flatMap { it.blockedDomains }
+        .toSet()
 
-    private fun activeTargets(
+    /** Only STANDARD profiles contribute (defensive: no-escape profiles can't be attached). */
+    private fun activeProfiles(
         occurrences: List<Occurrence>,
         consumedKeys: Set<String>,
         links: List<ScheduleProfileLink>,
         profilesById: Map<Long, Profile>,
-        targets: (Profile) -> List<String>,
-    ): Set<String> {
+    ): List<Profile> {
         val activeScheduleIds = occurrences
             .filter { it.consumptionKey !in consumedKeys }
             .map { it.scheduleId }
@@ -97,8 +102,7 @@ object ScheduleWindowCalculator {
             .filter { it.scheduleId in activeScheduleIds }
             .mapNotNull { profilesById[it.profileId] }
             .filter { ProfileType.fromValue(it.type) == ProfileType.STANDARD }
-            .flatMap(targets)
-            .toSet()
+            .toList()
     }
 
     /**

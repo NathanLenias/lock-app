@@ -27,6 +27,10 @@ data class Profile(
     @ColumnInfo(defaultValue = "0") val continuity: Boolean = false,
     /** Website hosts blocked in browsers (subdomains included), read by WebsiteBlockerService. */
     @ColumnInfo(defaultValue = "[]") val blockedDomains: List<String> = emptyList(),
+    /** See [AppListMode]: whether the session uses [blockedPackages] or [allowedPackages]. */
+    @ColumnInfo(defaultValue = "block") val appMode: String = AppListMode.BLOCK.value,
+    /** Kept apart from [blockedPackages], so switching modes back and forth loses nothing. */
+    @ColumnInfo(defaultValue = "[]") val allowedPackages: List<String> = emptyList(),
 )
 
 @Entity(tableName = "sessions", indices = [Index("startTime")])

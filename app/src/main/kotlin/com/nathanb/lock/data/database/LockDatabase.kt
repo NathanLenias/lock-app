@@ -127,6 +127,9 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
     override fun migrate(db: SupportSQLiteDatabase) {
         // Pause limit per schedule window: null keeps today's unlimited pauses.
         db.execSQL("ALTER TABLE `schedules` ADD COLUMN `maxPauses` INTEGER")
+        // "Allow only these apps" mode (defaults must match @ColumnInfo in Models.kt)
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `appMode` TEXT NOT NULL DEFAULT 'block'")
+        db.execSQL("ALTER TABLE `profiles` ADD COLUMN `allowedPackages` TEXT NOT NULL DEFAULT '[]'")
     }
 }
 

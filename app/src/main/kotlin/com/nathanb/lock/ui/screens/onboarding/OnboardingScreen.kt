@@ -30,6 +30,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
 import com.nathanb.lock.data.model.SetupStatus
+import com.nathanb.lock.data.model.blockRule
 import com.nathanb.lock.nfc.NdefWriteResult
 import com.nathanb.lock.ui.theme.LightLockColors
 import com.nathanb.lock.ui.theme.LockTheme
@@ -69,7 +70,7 @@ fun OnboardingScreen(
     val setupStatus = SetupStatus(
         permissionsOk = PermissionHelper.isAccessibilityServiceEnabled(context)
             && PermissionHelper.canDrawOverlays(context),
-        hasApps = profiles.firstOrNull()?.blockedPackages.orEmpty().isNotEmpty(),
+        hasApps = profiles.firstOrNull()?.blockRule?.isEmpty == false,
         hasNfcTag = nfcTags.isNotEmpty(),
     )
 

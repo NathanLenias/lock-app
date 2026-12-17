@@ -41,10 +41,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.ui.screens.apppicker.AppCard
 import com.nathanb.lock.ui.screens.apppicker.AppCategory
 import com.nathanb.lock.ui.screens.apppicker.AppSearchBar
-import com.nathanb.lock.ui.screens.apppicker.BlockedAppsCard
+import com.nathanb.lock.ui.screens.apppicker.SelectedAppsCard
 import com.nathanb.lock.ui.screens.apppicker.CategoryPills
 import com.nathanb.lock.ui.screens.apppicker.SuggestionsSection
 import com.nathanb.lock.ui.theme.LockTheme
@@ -176,8 +177,9 @@ internal fun AppPickerPage(
             ) {
                 // Blocked apps card
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    BlockedAppsCard(
-                        blockedApps = blockedApps,
+                    SelectedAppsCard(
+                        mode = AppListMode.BLOCK,
+                        apps = blockedApps,
                         expanded = blockedCardExpanded,
                         onToggleExpand = { blockedCardExpanded = !blockedCardExpanded },
                         onRemoveApp = { pkg -> selectedApps[pkg] = false },

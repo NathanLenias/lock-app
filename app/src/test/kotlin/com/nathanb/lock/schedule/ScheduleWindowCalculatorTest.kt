@@ -4,7 +4,7 @@ import com.nathanb.lock.data.model.Profile
 import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
 import com.nathanb.lock.schedule.ScheduleWindowCalculator.activeDomains
-import com.nathanb.lock.schedule.ScheduleWindowCalculator.activePackages
+import com.nathanb.lock.schedule.ScheduleWindowCalculator.activeRule
 import com.nathanb.lock.schedule.ScheduleWindowCalculator.coveringOccurrences
 import com.nathanb.lock.schedule.ScheduleWindowCalculator.nextBoundary
 import com.nathanb.lock.schedule.ScheduleWindowCalculator.pruneConsumed
@@ -103,7 +103,7 @@ class ScheduleWindowCalculatorTest {
         assertEquals(1, coveringOccurrences(listOf(s), at(monday.plusDays(1), 9, 59)).size)
     }
 
-    // --- activePackages ---
+    // --- activeRule ---
 
     private val profileA = Profile(id = 10, name = "A", blockedPackages = listOf("com.a", "com.shared"))
     private val profileB = Profile(id = 20, name = "B", blockedPackages = listOf("com.b", "com.shared"))
@@ -116,14 +116,14 @@ class ScheduleWindowCalculatorTest {
         val now = at(monday, 13)
         val occurrences = coveringOccurrences(listOf(s1, s2), now)
 
-        val packages = activePackages(
+        val rule = activeRule(
             occurrences,
             consumedKeys = emptySet(),
             links = listOf(ScheduleProfileLink(1, 10), ScheduleProfileLink(2, 20)),
             profilesById = mapOf(10L to profileA, 20L to profileB),
         )
 
-        assertEquals(setOf("com.a", "com.b", "com.shared"), packages)
+        assertEquals(setOf("com.a", "com.b", "com.shared"), rule.blocked)
     }
 
     @Test
@@ -151,14 +151,14 @@ class ScheduleWindowCalculatorTest {
         val s1 = schedule(id = 1, start = 9 * 60, end = 17 * 60)
         val occurrences = coveringOccurrences(listOf(s1), at(monday, 13))
 
-        val packages = activePackages(
+        val rule = activeRule(
             occurrences,
             consumedKeys = setOf(ScheduleWindowCalculator.consumptionKey(1L, monday)),
             links = listOf(ScheduleProfileLink(1, 10)),
             profilesById = mapOf(10L to profileA),
         )
 
-        assertTrue(packages.isEmpty())
+        assertTrue(rule.isEmpty)
     }
 
     @Test
@@ -166,14 +166,34 @@ class ScheduleWindowCalculatorTest {
         val s1 = schedule(id = 1, start = 9 * 60, end = 17 * 60)
         val occurrences = coveringOccurrences(listOf(s1), at(monday, 13))
 
-        val packages = activePackages(
+        val rule = activeRule(
             occurrences,
             consumedKeys = emptySet(),
             links = listOf(ScheduleProfileLink(1, 10), ScheduleProfileLink(1, 30)),
             profilesById = mapOf(10L to profileA, 30L to noEscape),
         )
 
-        assertEquals(setOf("com.a", "com.shared"), packages)
+        assertEquals(setOf("com.a", "com.shared"), rule.blocked)
+    }
+
+    @Test
+    fun `overlapping block and allow profiles - blocked by one is blocked`() {
+        val allow = Profile(
+            id = 60, name = "Allow", blockedPackages = listOf("com.ignored"),
+            appMode = "allow", allowedPackages = listOf("com.a", "com.maps"),
+        )
+        val s1 = schedule(id = 1, start = 9 * 60, end = 17 * 60)
+        val occurrences = coveringOccurrences(listOf(s1), at(monday, 13))
+
+        val rule = activeRule(
+            occurrences,
+            consumedKeys = emptySet(),
+            links = listOf(ScheduleProfileLink(1, 10), ScheduleProfileLink(1, 60)),
+            profilesById = mapOf(10L to profileA, 60L to allow),
+        )
+
+        assertEquals(setOf("com.a", "com.shared"), rule.blocked)
+        assertEquals(setOf("com.a", "com.maps"), rule.allowedOnly)
     }
 
     @Test
@@ -181,7 +201,7 @@ class ScheduleWindowCalculatorTest {
         val s1 = schedule(id = 1, start = 9 * 60, end = 17 * 60)
         val occurrences = coveringOccurrences(listOf(s1), at(monday, 13))
 
-        assertTrue(activePackages(occurrences, emptySet(), emptyList(), emptyMap()).isEmpty())
+        assertTrue(activeRule(occurrences, emptySet(), emptyList(), emptyMap()).isEmpty)
     }
 
     // --- nextBoundary ---

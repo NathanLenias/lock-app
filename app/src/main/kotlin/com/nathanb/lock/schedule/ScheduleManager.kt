@@ -107,7 +107,7 @@ class ScheduleManager(
         val links = repository.scheduleLinks.first()
         val profilesById = repository.profiles.first().associateBy { it.id }
         val occurrences = ScheduleWindowCalculator.coveringOccurrences(schedules, now)
-        val union = ScheduleWindowCalculator.activePackages(occurrences, consumed, links, profilesById)
+        val rule = ScheduleWindowCalculator.activeRule(occurrences, consumed, links, profilesById)
         val domainUnion = ScheduleWindowCalculator.activeDomains(occurrences, consumed, links, profilesById)
 
         // A running pause suspends every scheduled block; the resume alarm below brings it
@@ -116,17 +116,17 @@ class ScheduleManager(
         val pausedUntil = repository.getSchedulePausedUntil()
         val pauseActive = pausedUntil > nowMs
         // Something to block = apps or websites (a profile may block websites only).
-        val effectiveUnion = if (pauseActive) emptySet() else union + domainUnion
+        val shouldBlock = !pauseActive && (!rule.isEmpty || domainUnion.isNotEmpty())
 
         val state = repository.getLockState()
         when {
-            effectiveUnion.isEmpty() && state.isLocked && state.isScheduleOrigin -> {
+            !shouldBlock && state.isLocked && state.isScheduleOrigin -> {
                 // Last covering window closed (or lost its profiles): end the session.
                 // reevaluate=false — we ARE the evaluation; re-entering would self-deadlock.
                 repository.endLockSession(EndReason.SCHEDULE.value, reevaluate = false)
                 effects.stopSessionNotifier()
             }
-            effectiveUnion.isNotEmpty() && !state.isLocked -> {
+            shouldBlock && !state.isLocked -> {
                 val activeIds = occurrences
                     .filter { it.consumptionKey !in consumed }
                     .map { it.scheduleId }
@@ -135,13 +135,13 @@ class ScheduleManager(
                     it.scheduleId in activeIds && profilesById.containsKey(it.profileId)
                 }?.profileId
                 if (firstProfileId != null) {
-                    repository.startScheduledSession(firstProfileId, union, domainUnion)
+                    repository.startScheduledSession(firstProfileId, rule.blocked, domainUnion, rule.allowedOnly)
                     effects.startSessionNotifier()
                 }
             }
-            effectiveUnion.isNotEmpty() && state.isLocked && state.isScheduleOrigin -> {
+            shouldBlock && state.isLocked && state.isScheduleOrigin -> {
                 // Overlap changed while a scheduled session runs: refresh the union.
-                repository.updateScheduledPackages(union, domainUnion)
+                repository.updateScheduledPackages(rule.blocked, domainUnion, rule.allowedOnly)
             }
             // union non-empty + manual/NFC session active: window is ignored (spec).
             // union empty + not locked, or + manual session: nothing to do.

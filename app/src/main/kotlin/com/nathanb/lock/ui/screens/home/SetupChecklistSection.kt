@@ -52,7 +52,7 @@ import com.nathanb.lock.ui.theme.LockTheme
 @Composable
 fun SetupChecklistSection(
     setupStatus: SetupStatus,
-    appCount: Int,
+    appsSummary: String,
     nfcPairingSuccess: Boolean,
     writeInterrupted: Boolean,
     writeExhausted: Boolean,
@@ -110,10 +110,8 @@ fun SetupChecklistSection(
         if (setupStatus.hasApps) {
             CompletedCard(
                 icon = Icons.Outlined.Shield,
-                title = if (appCount <= 1) stringResource(R.string.setup_apps_done_one)
-                else stringResource(R.string.setup_apps_done_many),
-                subtitle = if (appCount <= 1) stringResource(R.string.setup_apps_done_count_one, appCount)
-                else stringResource(R.string.setup_apps_done_count_many, appCount),
+                title = stringResource(R.string.setup_apps_done_many),
+                subtitle = appsSummary,
             )
         } else {
             SetupCard(

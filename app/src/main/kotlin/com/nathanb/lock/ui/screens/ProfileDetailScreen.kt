@@ -74,6 +74,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.nathanb.lock.R
+import com.nathanb.lock.ui.screens.profile.appsSentence
+import com.nathanb.lock.ui.screens.profile.appListTitle
+import com.nathanb.lock.data.model.listedPackages
+import com.nathanb.lock.data.model.listMode
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.util.PermissionHelper
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.ui.components.LockBottomSheet
@@ -137,6 +142,11 @@ fun ProfileDetailScreen(
 
     val websitesServiceOn = rememberWebsiteServiceEnabled()
 
+    val noEscapeBody = stringResource(
+        if (profile.listMode == AppListMode.ALLOW) R.string.profile_se_confirm_body_allowed
+        else R.string.profile_se_confirm_body,
+        durationMinutes,
+    )
     val blockedDefaultMsg = stringResource(R.string.profile_delete_blocked_default)
     val blockedActiveMsg = stringResource(R.string.profile_delete_blocked_active)
 
@@ -258,7 +268,7 @@ fun ProfileDetailScreen(
             TypeCard(isNoEscape = isNoEscape)
 
             // Apps section
-            SectionLabel(stringResource(R.string.app_picker_title))
+            SectionLabel(appListTitle(profile.listMode))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -269,13 +279,8 @@ fun ProfileDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val count = profile.blockedPackages.size
                     Text(
-                        text = if (isNoEscape) {
-                            stringResource(R.string.profile_apps_count_inaccessible, count)
-                        } else {
-                            stringResource(R.string.profile_apps_count_blocked, count)
-                        },
+                        text = profile.appsSentence(),
                         fontFamily = SatoshiFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
@@ -290,7 +295,7 @@ fun ProfileDetailScreen(
                         color = colors.primary,
                     )
                 }
-                val icons = profile.blockedPackages.take(8).mapNotNull { viewModel.getAppIcon(it) }
+                val icons = profile.listedPackages.take(8).mapNotNull { viewModel.getAppIcon(it) }
                 if (icons.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         icons.forEach { bmp ->
@@ -332,7 +337,7 @@ fun ProfileDetailScreen(
                         modifier = Modifier.size(20.dp),
                     )
                     Text(
-                        text = stringResource(R.string.profile_se_confirm_body, durationMinutes),
+                        text = noEscapeBody,
                         fontFamily = SatoshiFamily,
                         fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
@@ -557,7 +562,7 @@ fun ProfileDetailScreen(
             onDismiss = { showSeConfirm = false },
             icon = Icons.Outlined.Timer,
             title = stringResource(R.string.profile_se_confirm_title),
-            body = stringResource(R.string.profile_se_confirm_body, durationMinutes),
+            body = noEscapeBody,
             actions = {
                 Button(
                     onClick = {

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
+import com.nathanb.lock.ui.screens.profile.appCountLabel
 import com.nathanb.lock.data.model.Profile
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.ui.theme.LockTheme
@@ -237,7 +238,7 @@ private fun ProfileListItem(
                     else R.string.profile_type_short_standard,
                 )
                 Text(
-                    text = stringResource(R.string.profile_row_subtitle, typeShort, profile.blockedPackages.size),
+                    text = stringResource(R.string.profile_row_summary, typeShort, profile.appCountLabel()),
                     fontFamily = SatoshiFamily,
                     fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,

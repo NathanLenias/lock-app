@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import app.cash.turbine.turbineScope
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.EndReason
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.fake.FakeNfcTagDao
@@ -606,7 +607,7 @@ class LockRepositoryTest {
         assertTrue(state.isScheduleOrigin)
         assertFalse(state.isNoEscape)
         assertNull(state.lockDurationMs)
-        assertEquals(setOf("com.a", "com.b"), repository.blockedPackages.value)
+        assertEquals(setOf("com.a", "com.b"), repository.blockRule.value.blocked)
     }
 
     @Test
@@ -618,7 +619,44 @@ class LockRepositoryTest {
 
         repository.updateScheduledPackages(setOf("com.a", "com.c"))
 
-        assertEquals(setOf("com.a", "com.c"), repository.blockedPackages.value)
+        assertEquals(setOf("com.a", "com.c"), repository.blockRule.value.blocked)
+    }
+
+    @Test
+    fun `scheduled allow list is enforced, an empty one included`() = testScope.runTest {
+        val profileId = repository.createProfile("A", emptyList(), appMode = AppListMode.ALLOW)
+        repository.startScheduledSession(profileId, emptySet(), allowedOnly = setOf("com.maps"))
+        assertEquals(setOf("com.maps"), repository.blockRule.value.allowedOnly)
+
+        repository.updateScheduledPackages(emptySet(), allowedOnly = emptySet())
+        assertEquals(emptySet<String>(), repository.blockRule.value.allowedOnly)
+
+        repository.updateScheduledPackages(setOf("com.a"))
+        assertNull(repository.blockRule.value.allowedOnly)
+    }
+
+    @Test
+    fun `a profile whose window ended stops counting while another window goes on`() = testScope.runTest {
+        val carrier = repository.createProfile("A", emptyList(), appMode = AppListMode.ALLOW)
+        repository.startScheduledSession(carrier, setOf("com.b"), allowedOnly = emptySet())
+
+        repository.updateScheduledPackages(setOf("com.b")) // the carrier's own window is over
+
+        assertEquals(setOf("com.b"), repository.blockRule.value.blocked)
+        assertNull(repository.blockRule.value.allowedOnly)
+    }
+
+    @Test
+    fun `allow session ends clean`() = testScope.runTest {
+        val id = repository.createProfile(
+            "A", listOf("com.x"), appMode = AppListMode.ALLOW, allowedPackages = listOf("com.maps"),
+        )
+        repository.startLockSession(id)
+        assertEquals(setOf("com.maps"), repository.blockRule.value.allowedOnly)
+        assertTrue(repository.blockRule.value.blocked.isEmpty())
+
+        repository.endLockSession(EndReason.NFC.value)
+        assertTrue(repository.blockRule.value.isEmpty)
     }
 
     @Test
@@ -635,7 +673,7 @@ class LockRepositoryTest {
         val state = repository.getLockState()
         assertFalse(state.isLocked)
         assertFalse(state.isScheduleOrigin)
-        assertTrue(repository.blockedPackages.value.isEmpty())
+        assertTrue(repository.blockRule.value.isEmpty)
         val consumed = repository.getConsumedWindowKeys()
         assertEquals(1, consumed.size)
         assertTrue(consumed.single().startsWith("$scheduleId:"))
@@ -749,14 +787,14 @@ class LockRepositoryTest {
             )
         )
 
-        assertTrue(repository.blockedPackages.value.isEmpty())
+        assertTrue(repository.blockRule.value.isEmpty)
 
         repository.startLockSession(profileId)
 
         // Collector runs on the injected test dispatcher, so this is now deterministic.
         testScope.testScheduler.advanceUntilIdle()
 
-        assertEquals(setOf("com.instagram", "com.twitter"), repository.blockedPackages.value)
+        assertEquals(setOf("com.instagram", "com.twitter"), repository.blockRule.value.blocked)
     }
 
     @Test
@@ -773,7 +811,7 @@ class LockRepositoryTest {
         repository.endLockSession(EndReason.NFC.value)
         testScope.testScheduler.advanceUntilIdle()
 
-        assertTrue(repository.blockedPackages.value.isEmpty())
+        assertTrue(repository.blockRule.value.isEmpty)
     }
 
     // --- Blocked domains sync ---

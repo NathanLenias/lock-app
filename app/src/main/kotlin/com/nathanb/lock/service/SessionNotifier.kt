@@ -11,8 +11,10 @@ import com.nathanb.lock.BuildConfig
 import com.nathanb.lock.LockApplication
 import com.nathanb.lock.MainActivity
 import com.nathanb.lock.R
+import com.nathanb.lock.data.model.BlockRule
 import com.nathanb.lock.data.model.EndReason
 import com.nathanb.lock.data.model.LockState
+import com.nathanb.lock.data.model.blockRule
 import com.nathanb.lock.util.Constants
 import kotlinx.coroutines.flow.first
 
@@ -63,12 +65,12 @@ object SessionNotifier {
 
         ensureChannel(app, repository.notificationsEnabled.first())
 
-        // Blocked-set snapshot covers union sessions (scheduled windows), not just the profile.
-        val appCount = repository.blockedPackages.value.size.takeIf { it > 0 }
-            ?: state.activeProfileId?.let { repository.getProfile(it)?.blockedPackages?.size }
-            ?: 0
+        // The live rule covers scheduled windows (several profiles), not just the profile.
+        val rule = repository.blockRule.value.takeUnless { it.isEmpty }
+            ?: state.activeProfileId?.let { repository.getProfile(it)?.blockRule }
+            ?: BlockRule()
         app.getSystemService(NotificationManager::class.java)
-            .notify(Constants.NOTIFICATION_ID, buildNotification(app, state.sessionStartTime, appCount))
+            .notify(Constants.NOTIFICATION_ID, buildNotification(app, state.sessionStartTime, rule))
 
         // Armed as a wall-clock alarm, never a coroutine delay: delay counts on the uptime
         // clock, which stops in deep sleep, and a 5 h timeout used to run 6 h+ on an idle phone.
@@ -110,7 +112,7 @@ object SessionNotifier {
     private fun buildNotification(
         context: Context,
         sessionStartTime: Long?,
-        blockedAppCount: Int,
+        rule: BlockRule,
     ): Notification {
         val pendingIntent = PendingIntent.getActivity(
             context,
@@ -119,12 +121,15 @@ object SessionNotifier {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val title = if (blockedAppCount > 0) {
-            context.resources.getQuantityString(
-                R.plurals.notification_session_active_count, blockedAppCount, blockedAppCount,
+        val allowedCount = rule.allowedOnly?.size
+        val title = when {
+            allowedCount != null && allowedCount > 0 -> context.resources.getQuantityString(
+                R.plurals.notification_session_active_allowed, allowedCount, allowedCount,
             )
-        } else {
-            context.getString(R.string.notification_session_active)
+            allowedCount == null && rule.blocked.isNotEmpty() -> context.resources.getQuantityString(
+                R.plurals.notification_session_active_count, rule.blocked.size, rule.blocked.size,
+            )
+            else -> context.getString(R.string.notification_session_active)
         }
 
         return Notification.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)

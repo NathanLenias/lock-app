@@ -2,6 +2,7 @@ package com.nathanb.lock.data.repository
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -19,6 +20,8 @@ import com.nathanb.lock.data.database.ProfileDao
 import com.nathanb.lock.data.database.ScheduleDao
 import com.nathanb.lock.data.database.ScheduleProfileDao
 import com.nathanb.lock.data.database.SessionDao
+import com.nathanb.lock.data.model.AppListMode
+import com.nathanb.lock.data.model.BlockRule
 import com.nathanb.lock.data.model.LockState
 import com.nathanb.lock.data.model.NfcTag
 import com.nathanb.lock.data.model.Profile
@@ -28,6 +31,7 @@ import com.nathanb.lock.data.model.EndReason
 import com.nathanb.lock.data.model.Schedule
 import com.nathanb.lock.data.model.ScheduleProfileLink
 import com.nathanb.lock.data.model.Session
+import com.nathanb.lock.data.model.blockRule
 import com.nathanb.lock.schedule.ScheduleWindowCalculator
 import java.time.ZonedDateTime
 import com.nathanb.lock.ui.theme.ThemeMode
@@ -43,7 +47,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -95,6 +98,9 @@ class LockRepository(
         /** UIDs of MIFARE Classic tags paired without the routing data (see MifareClassicRouting). */
         val CLASSIC_UID_ONLY_TAGS = stringPreferencesKey("classic_uid_only_tags")
         val SCHEDULED_DOMAINS = stringPreferencesKey("scheduled_domains")
+
+        /** Only apps left open by the covering windows; absent = no "allow only" profile. */
+        val SCHEDULED_ALLOWED = stringPreferencesKey("scheduled_allowed_packages")
         val IS_SCHEDULE_ORIGIN = booleanPreferencesKey("is_schedule_origin")
         val CONSUMED_WINDOWS = stringPreferencesKey("consumed_windows")
         val PAUSED_UNTIL = longPreferencesKey("schedule_paused_until")
@@ -118,9 +124,9 @@ class LockRepository(
         return encoded.split('\n').filter { it.isNotEmpty() }.toSet()
     }
 
-    // Blocked packages — observed by the Accessibility Service
-    private val _blockedPackages = MutableStateFlow<Set<String>>(emptySet())
-    val blockedPackages: StateFlow<Set<String>> = _blockedPackages.asStateFlow()
+    // What the running session blocks, observed by the Accessibility Service (empty when none)
+    private val _blockRule = MutableStateFlow(BlockRule())
+    val blockRule: StateFlow<BlockRule> = _blockRule.asStateFlow()
 
     // Blocked website hosts — observed by WebsiteBlockerService (same lifecycle as packages)
     private val _blockedDomains = MutableStateFlow<Set<String>>(emptySet())
@@ -175,29 +181,30 @@ class LockRepository(
     private fun nowMillis(): Long = zonedNow().toInstant().toEpochMilli()
 
     // Lock state as Flow
-    val lockStateFlow: Flow<LockState> = dataStore.data.map { prefs ->
-        LockState(
-            isLocked = prefs[Keys.IS_LOCKED] ?: false,
-            sessionStartTime = prefs[Keys.SESSION_START_TIME],
-            activeProfileId = prefs[Keys.ACTIVE_PROFILE_ID],
-            emergencyUnlocksRemaining = prefs[Keys.EMERGENCY_UNLOCKS]
-                ?: (prefs[Keys.MAX_EMERGENCY_UNLOCKS_SETTING] ?: Constants.DEFAULT_MAX_EMERGENCY_UNLOCKS),
-            isManualMode = prefs[Keys.IS_MANUAL_MODE] ?: false,
-            lockDurationMs = prefs[Keys.LOCK_DURATION_MS],
-            isNoEscape = prefs[Keys.IS_NO_ESCAPE] ?: false,
-            isScheduleOrigin = prefs[Keys.IS_SCHEDULE_ORIGIN] ?: false,
-        )
-    }
+    val lockStateFlow: Flow<LockState> = dataStore.data.map { prefs -> prefs.toLockState() }
 
-    /** Union of packages blocked by the currently covering scheduled windows (empty when none). */
-    private val scheduledPackagesFlow: Flow<Set<String>> = dataStore.data
-        .map { prefs -> decodeStringSet(prefs[Keys.SCHEDULED_PACKAGES]) }
-        .distinctUntilChanged()
+    private fun Preferences.toLockState() = LockState(
+        isLocked = this[Keys.IS_LOCKED] ?: false,
+        sessionStartTime = this[Keys.SESSION_START_TIME],
+        activeProfileId = this[Keys.ACTIVE_PROFILE_ID],
+        emergencyUnlocksRemaining = this[Keys.EMERGENCY_UNLOCKS]
+            ?: (this[Keys.MAX_EMERGENCY_UNLOCKS_SETTING] ?: Constants.DEFAULT_MAX_EMERGENCY_UNLOCKS),
+        isManualMode = this[Keys.IS_MANUAL_MODE] ?: false,
+        lockDurationMs = this[Keys.LOCK_DURATION_MS],
+        isNoEscape = this[Keys.IS_NO_ESCAPE] ?: false,
+        isScheduleOrigin = this[Keys.IS_SCHEDULE_ORIGIN] ?: false,
+    )
 
-    /** Union of website hosts blocked by the currently covering scheduled windows. */
-    private val scheduledDomainsFlow: Flow<Set<String>> = dataStore.data
-        .map { prefs -> decodeStringSet(prefs[Keys.SCHEDULED_DOMAINS]) }
-        .distinctUntilChanged()
+    /** What the covering scheduled windows block, as last written by the ScheduleManager. */
+    private data class ScheduledTargets(val rule: BlockRule, val domains: Set<String>)
+
+    private fun Preferences.toScheduledTargets() = ScheduledTargets(
+        rule = BlockRule(
+            blocked = decodeStringSet(this[Keys.SCHEDULED_PACKAGES]),
+            allowedOnly = this[Keys.SCHEDULED_ALLOWED]?.let(::decodeStringSet),
+        ),
+        domains = decodeStringSet(this[Keys.SCHEDULED_DOMAINS]),
+    )
 
     val isSetupCompleted: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[Keys.SETUP_COMPLETED] ?: false
@@ -218,21 +225,27 @@ class LockRepository(
     val profiles: Flow<List<Profile>> = profileDao.getAll()
 
     init {
-        // Keep blocked packages and domains in sync with current state:
-        // active profile's targets ∪ scheduled-window targets (all empty when unlocked).
+        // Keep the block rule and domains in sync with the current state (empty when
+        // unlocked). State and scheduled targets come from one snapshot, never half updated.
         scope.launch {
-            combine(lockStateFlow, scheduledPackagesFlow, scheduledDomainsFlow) { state, packages, domains ->
-                Triple(state, packages, domains)
-            }.collect { (state, scheduledPackages, scheduledDomains) ->
-                if (state.isLocked) {
-                    val profile = state.activeProfileId?.let { profileDao.getById(it) }
-                    _blockedPackages.value = profile?.blockedPackages.orEmpty().toSet() + scheduledPackages
-                    _blockedDomains.value = profile?.blockedDomains.orEmpty().toSet() + scheduledDomains
-                } else {
-                    _blockedPackages.value = emptySet()
-                    _blockedDomains.value = emptySet()
+            dataStore.data
+                .map { prefs -> prefs.toLockState() to prefs.toScheduledTargets() }
+                .distinctUntilChanged()
+                .collect { (state, scheduled) ->
+                    if (!state.isLocked) {
+                        _blockRule.value = BlockRule()
+                        _blockedDomains.value = emptySet()
+                    } else if (state.isScheduleOrigin) {
+                        // The scheduled targets already include the carrier profile for as
+                        // long as its own window lasts: adding it here would outlive it.
+                        _blockRule.value = scheduled.rule
+                        _blockedDomains.value = scheduled.domains
+                    } else {
+                        val profile = state.activeProfileId?.let { profileDao.getById(it) }
+                        _blockRule.value = profile?.blockRule ?: BlockRule()
+                        _blockedDomains.value = profile?.blockedDomains.orEmpty().toSet()
+                    }
                 }
-            }
         }
         // Note: auto-disable of manual mode when NFC tag is added
         // is handled by the ViewModel (needs access to ForegroundService + timers)
@@ -328,6 +341,7 @@ class LockRepository(
             it.remove(Keys.LOCK_DURATION_MS)
             it.remove(Keys.SCHEDULED_PACKAGES)
             it.remove(Keys.SCHEDULED_DOMAINS)
+            it.remove(Keys.SCHEDULED_ALLOWED)
             it.remove(Keys.IS_SCHEDULE_ORIGIN)
             if (consumedToAdd.isNotEmpty()) {
                 val current = decodeStringSet(it[Keys.CONSUMED_WINDOWS])
@@ -424,7 +438,7 @@ class LockRepository(
 
     /**
      * Starts a session for a scheduled window. [profileId] is the first attached profile
-     * (stats attribution); [packages] and [domains] are the unions of all covering windows' targets.
+     * (stats attribution); [packages], [domains] and [allowedOnly] combine all covering windows.
      * Never sets LOCK_DURATION_MS: the window-end alarm is the natural bound, and the
      * foreground service exempts schedule-origin sessions from the global timeout.
      */
@@ -432,6 +446,7 @@ class LockRepository(
         profileId: Long,
         packages: Set<String>,
         domains: Set<String> = emptySet(),
+        allowedOnly: Set<String>? = null,
     ) {
         val now = System.currentTimeMillis()
         val sessionId = sessionDao.insert(
@@ -444,8 +459,7 @@ class LockRepository(
             prefs[Keys.ACTIVE_SESSION_ID] = sessionId
             prefs[Keys.IS_NO_ESCAPE] = false
             prefs[Keys.IS_SCHEDULE_ORIGIN] = true
-            prefs[Keys.SCHEDULED_PACKAGES] = encodeStringSet(packages)
-            prefs[Keys.SCHEDULED_DOMAINS] = encodeStringSet(domains)
+            prefs.setScheduledTargets(packages, domains, allowedOnly)
             prefs.remove(Keys.LOCK_DURATION_MS)
             prefs[Keys.EMERGENCY_UNLOCKS] =
                 prefs[Keys.MAX_EMERGENCY_UNLOCKS_SETTING] ?: Constants.DEFAULT_MAX_EMERGENCY_UNLOCKS
@@ -453,11 +467,23 @@ class LockRepository(
     }
 
     /** Refreshes the blocked union of an active schedule-origin session (overlap changes). */
-    suspend fun updateScheduledPackages(packages: Set<String>, domains: Set<String> = emptySet()) {
-        dataStore.edit { prefs ->
-            prefs[Keys.SCHEDULED_PACKAGES] = encodeStringSet(packages)
-            prefs[Keys.SCHEDULED_DOMAINS] = encodeStringSet(domains)
-        }
+    suspend fun updateScheduledPackages(
+        packages: Set<String>,
+        domains: Set<String> = emptySet(),
+        allowedOnly: Set<String>? = null,
+    ) {
+        dataStore.edit { prefs -> prefs.setScheduledTargets(packages, domains, allowedOnly) }
+    }
+
+    private fun MutablePreferences.setScheduledTargets(
+        packages: Set<String>,
+        domains: Set<String>,
+        allowedOnly: Set<String>?,
+    ) {
+        this[Keys.SCHEDULED_PACKAGES] = encodeStringSet(packages)
+        this[Keys.SCHEDULED_DOMAINS] = encodeStringSet(domains)
+        if (allowedOnly == null) remove(Keys.SCHEDULED_ALLOWED)
+        else this[Keys.SCHEDULED_ALLOWED] = encodeStringSet(allowedOnly)
     }
 
     suspend fun getConsumedWindowKeys(): Set<String> =
@@ -572,6 +598,8 @@ class LockRepository(
         type: ProfileType = ProfileType.STANDARD,
         durationMs: Long? = null,
         blockedDomains: List<String> = emptyList(),
+        appMode: AppListMode = AppListMode.BLOCK,
+        allowedPackages: List<String> = emptyList(),
     ): Long {
         val isFirst = profileDao.getAllOnce().isEmpty()
         return profileDao.insert(
@@ -583,6 +611,8 @@ class LockRepository(
                 isDefault = isFirst && type == ProfileType.STANDARD,
                 durationMs = durationMs,
                 blockedDomains = blockedDomains,
+                appMode = appMode.value,
+                allowedPackages = allowedPackages,
             )
         )
     }

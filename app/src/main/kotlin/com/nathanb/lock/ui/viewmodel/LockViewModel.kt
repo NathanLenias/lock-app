@@ -22,6 +22,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nathanb.lock.BuildConfig
 import com.nathanb.lock.LockApplication
+import com.nathanb.lock.util.AlwaysAllowedApps
+import com.nathanb.lock.data.model.listedPackages
+import com.nathanb.lock.data.model.BlockRule
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.LockState
 import com.nathanb.lock.data.model.EndReason
 import com.nathanb.lock.data.model.NfcTag
@@ -242,13 +246,14 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             _installedAppsLoading.value = true
             val pm = getApplication<Application>().packageManager
+            val alwaysAllowed = AlwaysAllowedApps.resolve(getApplication())
             val launcherIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
             val apps = pm.queryIntentActivities(launcherIntent, PackageManager.ResolveInfoFlags.of(0))
                 .mapNotNull { it.activityInfo }
                 .distinctBy { it.packageName }
-                .filter { it.packageName !in Constants.WHITELISTED_PACKAGES }
+                .filter { it.packageName !in alwaysAllowed }
                 .map { activityInfo ->
                     val appCategory = try {
                         pm.getApplicationInfo(
@@ -282,7 +287,7 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch(Dispatchers.IO) {
             profiles
-                .map { list -> (list.firstOrNull { it.isDefault } ?: list.firstOrNull())?.blockedPackages.orEmpty() }
+                .map { list -> (list.firstOrNull { it.isDefault } ?: list.firstOrNull())?.listedPackages.orEmpty() }
                 .distinctUntilChanged()
                 .collect { packages ->
                     val icons = packages.mapNotNull { pkg ->
@@ -349,15 +354,15 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     fun cleanupUninstalledPackages() {
         viewModelScope.launch(Dispatchers.IO) {
             val pm = getApplication<Application>().packageManager
+            fun isInstalled(pkg: String) = try {
+                pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0)); true
+            } catch (_: PackageManager.NameNotFoundException) { false }
             profiles.value.forEach { profile ->
-                val installed = profile.blockedPackages.filter { pkg ->
-                    try {
-                        pm.getPackageInfo(pkg, PackageManager.PackageInfoFlags.of(0)); true
-                    } catch (_: PackageManager.NameNotFoundException) { false }
-                }
-                if (installed.size < profile.blockedPackages.size) {
-                    repository.updateProfile(profile.copy(blockedPackages = installed))
-                }
+                val cleaned = profile.copy(
+                    blockedPackages = profile.blockedPackages.filter(::isInstalled),
+                    allowedPackages = profile.allowedPackages.filter(::isInstalled),
+                )
+                if (cleaned != profile) repository.updateProfile(cleaned)
             }
         }
     }
@@ -774,17 +779,30 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.setProfileDomains(profileId, domains) }
     }
 
-    fun updateProfileApps(profileId: Long, blockedPackages: List<String>) {
+    fun updateProfileApps(
+        profileId: Long,
+        mode: AppListMode,
+        blockedPackages: List<String>,
+        allowedPackages: List<String>,
+    ) {
         viewModelScope.launch {
             val profile = repository.getProfile(profileId)
             when {
-                profile != null -> repository.updateProfile(profile.copy(blockedPackages = blockedPackages))
+                profile != null -> repository.updateProfile(
+                    profile.copy(
+                        blockedPackages = blockedPackages,
+                        allowedPackages = allowedPackages,
+                        appMode = mode.value,
+                    ),
+                )
                 // Installs that skipped the onboarding app picker before 1.2.3 have no
                 // profile at all; the home checklist then routes here with a sentinel id.
                 // Create the default profile instead of dropping the selection.
                 profiles.value.isEmpty() -> repository.createProfile(
                     getApplication<Application>().getString(R.string.default_profile_name),
                     blockedPackages,
+                    appMode = mode,
+                    allowedPackages = allowedPackages,
                 )
                 else -> Log.w("LockViewModel", "updateProfileApps: unknown profile $profileId, selection dropped")
             }
@@ -826,12 +844,16 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         name: String,
         type: ProfileType,
         durationMs: Long?,
-        apps: List<String>,
+        appMode: AppListMode,
+        blockedPackages: List<String>,
+        allowedPackages: List<String>,
         domains: List<String>,
         makeDefault: Boolean,
     ) {
         viewModelScope.launch {
-            val id = repository.createProfile(name, apps, type, durationMs, domains)
+            val id = repository.createProfile(
+                name, blockedPackages, type, durationMs, domains, appMode, allowedPackages,
+            )
             if (makeDefault && type == ProfileType.STANDARD) {
                 repository.setDefaultProfile(id)
             }
@@ -890,7 +912,7 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** The set actually enforced by the blocker (union of profile + scheduled windows). */
-    val liveBlockedPackages: StateFlow<Set<String>> = repository.blockedPackages
+    val liveBlockRule: StateFlow<BlockRule> = repository.blockRule
 
     val schedules: StateFlow<List<Schedule>> = repository.schedules
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

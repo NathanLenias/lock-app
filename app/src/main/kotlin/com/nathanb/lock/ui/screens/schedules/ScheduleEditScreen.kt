@@ -61,6 +61,8 @@ import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.data.model.ScanBehavior
 import com.nathanb.lock.util.Constants
 import com.nathanb.lock.ui.components.LockBottomSheet
+import com.nathanb.lock.ui.components.SegmentedControl
+import com.nathanb.lock.ui.screens.profile.appCountLabel
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import com.nathanb.lock.ui.theme.LockTheme
@@ -296,26 +298,14 @@ fun ScheduleEditScreen(
 
             Spacer(Modifier.height(4.dp))
             SectionLabel(stringResource(R.string.schedule_scan_label))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(50))
-                    .background(colors.surfaceContainer)
-                    .padding(4.dp),
-            ) {
-                SegmentButton(
-                    label = stringResource(R.string.schedule_scan_unlock),
-                    selected = !scanPause,
-                    onClick = { scanPause = false },
-                    modifier = Modifier.weight(1f),
-                )
-                SegmentButton(
-                    label = stringResource(R.string.schedule_scan_pause),
-                    selected = scanPause,
-                    onClick = { scanPause = true },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            SegmentedControl(
+                options = listOf(
+                    false to stringResource(R.string.schedule_scan_unlock),
+                    true to stringResource(R.string.schedule_scan_pause),
+                ),
+                selected = scanPause,
+                onSelect = { scanPause = it },
+            )
             HintText(
                 stringResource(
                     if (scanPause) R.string.schedule_scan_pause_hint
@@ -342,7 +332,7 @@ fun ScheduleEditScreen(
             selectedProfiles.forEach { profile ->
                 ProfileRow(
                     name = profile.name,
-                    appCount = profile.blockedPackages.size,
+                    apps = profile.appCountLabel(),
                     onRemove = { selectedProfileIds = selectedProfileIds - profile.id },
                 )
             }
@@ -442,32 +432,6 @@ fun ScheduleEditScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SegmentButton(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = LockTheme.colors
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) colors.primary else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            fontFamily = SatoshiFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            color = if (selected) Color.White else colors.onSurfaceVariant,
-        )
     }
 }
 
@@ -587,7 +551,7 @@ private fun OvernightBanner(endText: String) {
 }
 
 @Composable
-private fun ProfileRow(name: String, appCount: Int, onRemove: () -> Unit) {
+private fun ProfileRow(name: String, apps: String, onRemove: () -> Unit) {
     val colors = LockTheme.colors
     Row(
         modifier = Modifier
@@ -621,7 +585,7 @@ private fun ProfileRow(name: String, appCount: Int, onRemove: () -> Unit) {
                 color = colors.onSurface,
             )
             Text(
-                text = stringResource(R.string.schedule_profile_apps, appCount),
+                text = apps,
                 fontFamily = SatoshiFamily,
                 fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
@@ -713,7 +677,7 @@ private fun ProfilePickerSheet(
                             color = colors.onSurface,
                         )
                         Text(
-                            text = stringResource(R.string.schedule_profile_apps, profile.blockedPackages.size),
+                            text = profile.appCountLabel(),
                             fontFamily = SatoshiFamily,
                             fontWeight = FontWeight.Normal,
                             fontSize = 12.sp,

@@ -138,7 +138,6 @@
     <string name="app_picker_title">Engellenecek uygulamalar</string>
     <string name="app_picker_search">Uygulama ara…</string>
     <string name="app_picker_suggestions">Öneriler</string>
-    <string name="app_picker_blocked_count">%d uygulama engellendi</string>
     <string name="app_picker_expand">Genişletmek için dokunun</string>
     <string name="app_picker_collapse">Daraltmak için dokunun</string>
     <string name="app_picker_no_blocked">Engellenen uygulama yok</string>
@@ -410,10 +409,7 @@
     <string name="setup_nfc_desc">Telefonunuzu kilitlemek ve açmak için gerekli</string>
     <string name="setup_nfc_cta">Okut</string>
     <string name="setup_permissions_done">İzinler verildi</string>
-    <string name="setup_apps_done_one">Uygulama seçildi</string>
     <string name="setup_apps_done_many">Uygulamalar seçildi</string>
-    <string name="setup_apps_done_count_one">%d uygulama engellendi</string>
-    <string name="setup_apps_done_count_many">%d uygulama engellendi</string>
     <string name="setup_nfc_done">NFC etiketi eşleştirildi</string>
 
     <!-- Manual Mode -->
@@ -492,7 +488,6 @@
     <string name="profiles_manage_subtitle">Engelleme modlarınızı yönetin</string>
     <string name="profiles_count_badge">%1$d / %2$d</string>
     <string name="profiles_max_reached_text">En fazla %d profil oluşturulabilir.</string>
-    <string name="profile_row_subtitle">%1$s · %2$d uygulama</string>
 
     <!-- New profile wizard -->
     <string name="wizard_title">Yeni profil</string>
@@ -511,7 +506,6 @@
     <string name="wizard_source_scratch_title">Sıfırdan başla</string>
     <string name="wizard_source_scratch_subtitle">Seçili uygulama yok</string>
     <string name="wizard_source_copy_title">%s profilinden kopyala</string>
-    <string name="wizard_source_copy_subtitle">%d uygulama</string>
     <string name="wizard_duration_info">Bu profil kaçışsız: süresini seçin.</string>
     <string name="wizard_duration_label">Engelleme süresi</string>
     <string name="wizard_duration_warning">Başladıktan sonra sayaç bitmeden durdurulamaz.</string>
@@ -598,10 +592,9 @@
     <string name="schedule_days_required">En az bir gün seçin</string>
     <string name="schedule_same_time_error">Başlangıç ve bitiş saatleri farklı olmalı</string>
     <string name="schedule_profiles_label">Engellenecek profiller</string>
-    <string name="schedule_profiles_hint">Seçilen profillerin uygulamaları aralık boyunca engellenir.</string>
+    <string name="schedule_profiles_hint">Seçilen profiller bu zaman aralığında uygulanır.</string>
     <string name="schedule_add_profile">Profil ekle</string>
     <string name="schedule_no_profile">Profil yok</string>
-    <string name="schedule_profile_apps">%1$d uygulama</string>
     <string name="schedule_picker_title">Engellenecek profiller</string>
     <string name="schedule_picker_empty">Kullanılabilir standart profil yok.</string>
     <string name="schedule_save">Kaydet</string>
@@ -704,5 +697,39 @@
     <plurals name="websites_count">
         <item quantity="one">%1$d site</item>
         <item quantity="other">%1$d site</item>
+    </plurals>
+
+    <!-- Block or allow: the two ways a profile reads its app list -->
+    <string name="app_mode_block">Uygulama engelle</string>
+    <string name="app_mode_allow">Uygulamaya izin ver</string>
+    <string name="app_mode_block_hint">Yalnızca seçtiğiniz uygulamalar engellenir.</string>
+    <string name="app_mode_allow_hint">Yalnızca bu uygulamalar açık kalır. Daha sonra yükleyecekleriniz dahil diğer tüm uygulamalar engellenir.</string>
+    <string name="app_mode_always_open">Telefon, ana ekran ve Lock her zaman kullanılabilir.</string>
+    <string name="app_mode_nothing_allowed_title">Her şey engellenecek</string>
+    <string name="app_mode_nothing_allowed_body">İzin verilen uygulama yok. Oturumlarınız sırasında açık kalacak en az bir uygulama seçin.</string>
+    <string name="app_picker_title_allowed">İzin verilen uygulamalar</string>
+    <string name="profile_apps_none_allowed">Her şey engelli, izin verilen uygulama yok</string>
+    <string name="profile_row_summary">%1$s · %2$s</string>
+    <string name="profile_se_confirm_body_allowed">%d dakika boyunca yalnızca izin verilen uygulamalar açık kalır. Süre dolmadan engel kaldırılamaz.</string>
+    <string name="home_status_all_blocked">HER ŞEY\nENGELLENDİ</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="one">%1$d uygulama engellendi</item>
+        <item quantity="other">%1$d uygulama engellendi</item>
+    </plurals>
+    <plurals name="apps_allowed_count">
+        <item quantity="one">%1$d uygulamaya izin verildi</item>
+        <item quantity="other">%1$d uygulamaya izin verildi</item>
+    </plurals>
+    <plurals name="profile_apps_allowed_rest_blocked">
+        <item quantity="one">%1$d uygulamaya izin verildi, geri kalan her şey engelli</item>
+        <item quantity="other">%1$d uygulamaya izin verildi, geri kalan her şey engelli</item>
+    </plurals>
+    <plurals name="home_status_allowed">
+        <item quantity="one">%1$d UYGULAMAYA\nİZİN VAR</item>
+        <item quantity="other">%1$d UYGULAMAYA\nİZİN VAR</item>
+    </plurals>
+    <plurals name="notification_session_active_allowed">
+        <item quantity="one">Oturum etkin · %1$d uygulamaya izin verildi</item>
+        <item quantity="other">Oturum etkin · %1$d uygulamaya izin verildi</item>
     </plurals>
 </resources>

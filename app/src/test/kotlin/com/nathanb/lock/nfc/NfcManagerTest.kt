@@ -1,6 +1,7 @@
 package com.nathanb.lock.nfc
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.data.repository.LockRepository
 import com.nathanb.lock.fake.FakeNfcTagDao
@@ -275,5 +276,13 @@ class NfcManagerTest {
 
     private companion object {
         const val PAIRING_GRACE_TEST_MS = 3_000L
+    }
+
+    @Test
+    fun `a profile that allows no app still starts - it blocks them all`() = testScope.runTest {
+        val p = repository.createProfile("Allow", emptyList(), appMode = AppListMode.ALLOW)
+        repository.addNfcTag("U9", "Tag", p)
+
+        assertTrue(nfc.processKnownTag("U9") is NfcResult.Started)
     }
 }

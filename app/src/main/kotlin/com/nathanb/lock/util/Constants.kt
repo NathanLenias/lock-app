@@ -42,6 +42,25 @@ object Constants {
         "com.linkedin.android",       // LinkedIn
     )
 
+    /** Everyday apps worth keeping open, suggested when a profile only allows its list. */
+    val CURATED_ALLOWED_SUGGESTIONS = listOf(
+        "com.google.android.apps.messaging", // Messages
+        "com.samsung.android.messaging",
+        "com.whatsapp",
+        "com.google.android.apps.maps",
+        "com.google.android.deskclock",      // Clock
+        "com.sec.android.app.clockpackage",
+        "com.google.android.gm",             // Gmail
+        "com.google.android.calendar",
+        "com.samsung.android.calendar",
+        "com.google.android.contacts",
+        "com.samsung.android.app.contacts",
+        "com.spotify.music",
+        "com.google.android.GoogleCamera",
+        "com.sec.android.app.camera",
+        SETTINGS_PACKAGE,
+    )
+
     /**
      * The in-app "What's new" card describes changes since this versionCode (1.5.0 = 26).
      * It only shows to users whose last seen version is older; a release that ships no

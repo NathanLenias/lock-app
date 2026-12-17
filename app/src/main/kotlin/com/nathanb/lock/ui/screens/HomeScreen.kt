@@ -63,6 +63,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.nathanb.lock.R
+import androidx.compose.ui.res.pluralStringResource
+import com.nathanb.lock.ui.screens.profile.appCountLabel
+import com.nathanb.lock.data.model.blockRule
+import com.nathanb.lock.data.model.BlockRule
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.SetupStatus
 import com.nathanb.lock.nfc.NdefWriteResult
 import androidx.compose.animation.AnimatedContent
@@ -109,12 +114,19 @@ fun HomeScreen(
     // When locked, reflect the ACTIVE session's profile; otherwise the default profile.
     val displayProfile = lockState.activeProfileId?.let { id -> profiles.find { it.id == id } }
         ?: profiles.firstOrNull { it.isDefault } ?: profiles.firstOrNull()
-    // Locked count = the set actually enforced (a scheduled session can block the union of
+    // Locked: the rule actually enforced (a scheduled session can block the union of
     // several profiles, not just the carrier profile). Profile fallback covers the brief
     // window where the blocked set hasn't been derived yet.
-    val liveBlockedPackages by viewModel.liveBlockedPackages.collectAsStateWithLifecycle()
-    val profileAppCount = displayProfile?.blockedPackages?.size ?: 0
-    val appCount = if (isLocked) maxOf(liveBlockedPackages.size, profileAppCount) else profileAppCount
+    val liveBlockRule by viewModel.liveBlockRule.collectAsStateWithLifecycle()
+    val rule = liveBlockRule.takeIf { isLocked && !it.isEmpty } ?: displayProfile?.blockRule ?: BlockRule()
+    val hasApps = !rule.isEmpty
+    val listMode = if (rule.allowedOnly != null) AppListMode.ALLOW else AppListMode.BLOCK
+    val appCount = rule.allowedOnly?.size ?: rule.blocked.size
+    val appsToBlockLabel = when {
+        listMode == AppListMode.ALLOW -> appCountLabel(listMode, appCount)
+        appCount == 1 -> stringResource(R.string.home_apps_to_block_one, appCount)
+        else -> stringResource(R.string.home_apps_to_block_many, appCount)
+    }
     val nfcTags by viewModel.nfcTags.collectAsStateWithLifecycle()
     val hasNfcTags = nfcTags.isNotEmpty()
     val completedSessionCount by viewModel.completedSessionCount.collectAsStateWithLifecycle()
@@ -131,7 +143,7 @@ fun HomeScreen(
     val setupStatus = SetupStatus(
         permissionsOk = PermissionHelper.isAccessibilityServiceEnabled(context)
             && PermissionHelper.canDrawOverlays(context),
-        hasApps = appCount > 0,
+        hasApps = hasApps,
         hasNfcTag = hasNfcTags,
     )
 
@@ -306,7 +318,7 @@ fun HomeScreen(
                     modifier = unlockModifier,
                 )
             }
-            if (!visualLocked && !schedulePauseActive && appCount > 0 && hasNfcTags) {
+            if (!visualLocked && !schedulePauseActive && hasApps && hasNfcTags) {
                 ManualLockButton(
                     onLock = { viewModel.manualLock() },
                     fillProgress = manualLockFill,
@@ -344,7 +356,7 @@ fun HomeScreen(
 
                 SetupChecklistSection(
                     setupStatus = setupStatus,
-                    appCount = appCount,
+                    appsSummary = appCountLabel(listMode, appCount),
                     nfcPairingSuccess = nfcPairingSuccess,
                     writeInterrupted = pairingWriteResult == NdefWriteResult.TRANSIENT_FAILURE,
                     writeExhausted = pairingWriteExhaustedUid != null,
@@ -402,8 +414,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = if (appCount == 1) stringResource(R.string.home_apps_to_block_one, appCount)
-                    else stringResource(R.string.home_apps_to_block_many, appCount),
+                    text = appsToBlockLabel,
                     fontSize = 15.sp,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -451,7 +462,7 @@ fun HomeScreen(
                     isLocked = isLocked,
                     iconScale = iconScale,
                     onVisualLockedChange = { viewModel.setVisualLocked(it) },
-                    fillProgress = if (!visualLocked && appCount > 0 && hasNfcTags) manualLockFill.value else 0f,
+                    fillProgress = if (!visualLocked && hasApps && hasNfcTags) manualLockFill.value else 0f,
                     accentColor = if (isSoftLock && visualLocked) ManualOrange else null,
                 )
             }
@@ -462,6 +473,9 @@ fun HomeScreen(
                         isEmergencyActive -> stringResource(R.string.home_status_pause)
                         schedulePauseActive -> stringResource(R.string.home_status_pause)
                         isUnlocking -> stringResource(R.string.home_status_unlocking)
+                        visualLocked && listMode == AppListMode.ALLOW ->
+                            if (appCount == 0) stringResource(R.string.home_status_all_blocked)
+                            else pluralStringResource(R.plurals.home_status_allowed, appCount, appCount)
                         visualLocked -> if (appCount <= 1) stringResource(R.string.home_status_locked_one, appCount) else stringResource(R.string.home_status_locked_many, appCount)
                         else -> stringResource(R.string.home_status_free)
                     },
@@ -548,7 +562,7 @@ fun HomeScreen(
                     }
                 } else {
                     Text(
-                        text = if (appCount == 1) stringResource(R.string.home_apps_to_block_one, appCount) else stringResource(R.string.home_apps_to_block_many, appCount),
+                        text = appsToBlockLabel,
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant.copy(alpha = 0.7f),
                     )

@@ -135,7 +135,6 @@
     <string name="app_picker_title">ブロックするアプリ</string>
     <string name="app_picker_search">アプリを検索…</string>
     <string name="app_picker_suggestions">おすすめ</string>
-    <string name="app_picker_blocked_count">%d個のアプリをブロック</string>
     <string name="app_picker_expand">タップして展開</string>
     <string name="app_picker_collapse">タップして折りたたむ</string>
     <string name="app_picker_no_blocked">ブロック中のアプリはありません</string>
@@ -396,10 +395,7 @@
     <string name="setup_nfc_desc">ロックと解除に必要です</string>
     <string name="setup_nfc_cta">スキャン</string>
     <string name="setup_permissions_done">権限を許可済み</string>
-    <string name="setup_apps_done_one">アプリを選択済み</string>
     <string name="setup_apps_done_many">アプリを選択済み</string>
-    <string name="setup_apps_done_count_one">%d個のアプリをブロック</string>
-    <string name="setup_apps_done_count_many">%d個のアプリをブロック</string>
     <string name="setup_nfc_done">NFC タグを登録済み</string>
 
     <!-- Manual Mode -->
@@ -477,7 +473,6 @@
     <string name="profiles_manage_subtitle">ブロックモードを管理</string>
     <string name="profiles_count_badge">%1$d / %2$d</string>
     <string name="profiles_max_reached_text">プロフィールの上限（%d件）に達しました。</string>
-    <string name="profile_row_subtitle">%1$s・%2$d個のアプリ</string>
 
     <!-- New profile wizard -->
     <string name="wizard_title">新しいプロフィール</string>
@@ -496,7 +491,6 @@
     <string name="wizard_source_scratch_title">最初から作成</string>
     <string name="wizard_source_scratch_subtitle">アプリ未選択</string>
     <string name="wizard_source_copy_title">%s からコピー</string>
-    <string name="wizard_source_copy_subtitle">%d個のアプリ</string>
     <string name="wizard_duration_info">このプロフィールは解除不可です。時間を選択してください。</string>
     <string name="wizard_duration_label">ブロック時間</string>
     <string name="wizard_duration_warning">開始すると、タイマーが終了するまで停止できません。</string>
@@ -583,10 +577,9 @@
     <string name="schedule_days_required">曜日を 1 つ以上選択してください</string>
     <string name="schedule_same_time_error">開始時刻と終了時刻は異なる時刻にしてください</string>
     <string name="schedule_profiles_label">ブロックするプロフィール</string>
-    <string name="schedule_profiles_hint">選択したプロフィールのアプリが、この時間帯にブロックされます。</string>
+    <string name="schedule_profiles_hint">選択したプロフィールがこの時間帯に適用されます。</string>
     <string name="schedule_add_profile">プロフィールを追加</string>
     <string name="schedule_no_profile">プロフィールなし</string>
-    <string name="schedule_profile_apps">%1$d個のアプリ</string>
     <string name="schedule_picker_title">ブロックするプロフィール</string>
     <string name="schedule_picker_empty">利用できる標準プロフィールがありません。</string>
     <string name="schedule_save">保存</string>
@@ -687,5 +680,34 @@
     <string name="permissions_websites_subtitle">サイトをブロックするためにブラウザのアドレスを読み取ります</string>
     <plurals name="websites_count">
         <item quantity="other">%1$d件のサイト</item>
+    </plurals>
+
+    <!-- Block or allow: the two ways a profile reads its app list -->
+    <string name="app_mode_block">アプリをブロック</string>
+    <string name="app_mode_allow">アプリを許可</string>
+    <string name="app_mode_block_hint">選択したアプリだけがブロックされます。</string>
+    <string name="app_mode_allow_hint">これらのアプリだけが使えます。後からインストールするものも含め、ほかのアプリはすべてブロックされます。</string>
+    <string name="app_mode_always_open">電話、ホーム画面、Lock はいつでも使えます。</string>
+    <string name="app_mode_nothing_allowed_title">すべてブロックされます</string>
+    <string name="app_mode_nothing_allowed_body">許可されたアプリがありません。セッション中も使えるアプリを 1 つ以上選んでください。</string>
+    <string name="app_picker_title_allowed">許可するアプリ</string>
+    <string name="profile_apps_none_allowed">すべてブロック、許可されたアプリなし</string>
+    <string name="profile_row_summary">%1$s・%2$s</string>
+    <string name="profile_se_confirm_body_allowed">%d分間、許可したアプリだけが使えます。終了するまで解除できません。</string>
+    <string name="home_status_all_blocked">すべて\nブロック中</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="other">%1$d個のアプリをブロック</item>
+    </plurals>
+    <plurals name="apps_allowed_count">
+        <item quantity="other">%1$d個のアプリを許可</item>
+    </plurals>
+    <plurals name="profile_apps_allowed_rest_blocked">
+        <item quantity="other">%1$d個のアプリを許可、ほかはすべてブロック</item>
+    </plurals>
+    <plurals name="home_status_allowed">
+        <item quantity="other">%1$d個のアプリ\n許可中</item>
+    </plurals>
+    <plurals name="notification_session_active_allowed">
+        <item quantity="other">セッション進行中・%1$d個のアプリを許可</item>
     </plurals>
 </resources>

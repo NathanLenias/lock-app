@@ -38,12 +38,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,13 +53,20 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
 import com.nathanb.lock.ui.screens.apppicker.AppCard
+import com.nathanb.lock.data.model.AppListMode
+import com.nathanb.lock.ui.screens.apppicker.AlwaysOpenNote
 import com.nathanb.lock.ui.screens.apppicker.AppCategory
+import com.nathanb.lock.ui.screens.apppicker.AppListModeSelector
 import com.nathanb.lock.ui.screens.apppicker.AppSearchBar
-import com.nathanb.lock.ui.screens.apppicker.BlockedAppsCard
+import com.nathanb.lock.ui.screens.apppicker.AppSelection
+import com.nathanb.lock.ui.screens.apppicker.SelectedAppsCard
 import com.nathanb.lock.ui.screens.apppicker.BulkActions
 import com.nathanb.lock.ui.screens.apppicker.CategoryPills
+import com.nathanb.lock.ui.screens.apppicker.NothingAllowedWarning
 import com.nathanb.lock.ui.screens.apppicker.SuggestionsSection
 import com.nathanb.lock.ui.theme.LockTheme
+import com.nathanb.lock.ui.screens.profile.appListTitle
+import com.nathanb.lock.util.AlwaysAllowedApps
 import com.nathanb.lock.util.Constants
 import com.nathanb.lock.ui.theme.SatoshiFamily
 import com.nathanb.lock.ui.viewmodel.LockViewModel
@@ -75,13 +82,15 @@ fun AppPickerScreen(
     val isLoading by viewModel.installedAppsLoading.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val iconCache by viewModel.appIconCache.collectAsStateWithLifecycle()
-    val selectedApps = remember { mutableStateMapOf<String, Boolean>() }
+    val context = LocalContext.current
+    val selection = remember { AppSelection() }
+    val selectedApps = selection.current
+    val allowMode = selection.mode == AppListMode.ALLOW
 
     var selectionInitialized by remember { mutableStateOf(false) }
     LaunchedEffect(installedApps, profiles) {
         if (!selectionInitialized && installedApps.isNotEmpty()) {
-            val blockedSet = profiles.find { it.id == profileId }?.blockedPackages?.toSet().orEmpty()
-            blockedSet.forEach { pkg -> selectedApps[pkg] = true }
+            profiles.find { it.id == profileId }?.let(selection::load)
             selectionInitialized = true
         }
     }
@@ -93,13 +102,19 @@ fun AppPickerScreen(
     var showSettingsWarning by remember { mutableStateOf(false) }
 
     val selectedSnapshot = selectedApps.toMap()
-    val blockedApps = remember(installedApps, selectedSnapshot) {
+    val chosenApps = remember(installedApps, selectedSnapshot) {
         installedApps.filter { selectedSnapshot[it.packageName] == true }
     }
 
-    // Suggestions: curated popular apps first, then fill with social/games from device
-    val suggestions = remember(installedApps, selectedSnapshot) {
+    // Suggestions. Allow mode: everyday apps worth keeping. Block mode: curated popular apps
+    // first, then fill with social/games from device.
+    val suggestions = remember(installedApps, selectedSnapshot, allowMode) {
         val notBlocked = installedApps.filter { selectedSnapshot[it.packageName] != true }
+        if (allowMode) {
+            return@remember Constants.CURATED_ALLOWED_SUGGESTIONS
+                .mapNotNull { pkg -> notBlocked.find { it.packageName == pkg } }
+                .take(6)
+        }
         val installedPkgs = notBlocked.map { it.packageName }.toSet()
 
         // Pass 1: curated list of commonly distracting apps
@@ -136,7 +151,7 @@ fun AppPickerScreen(
     val gridState = rememberLazyGridState()
 
     // Scroll to search bar when keyboard appears
-    val searchBarIndex = 2 + (if (suggestions.isNotEmpty()) 1 else 0)
+    val searchBarIndex = 3 + (if (allowMode) 1 else 0) + (if (suggestions.isNotEmpty()) 1 else 0)
     val density = LocalDensity.current
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
     LaunchedEffect(imeVisible) {
@@ -145,9 +160,19 @@ fun AppPickerScreen(
         }
     }
 
+    // Blocking Settings goes through its confirmation only: ticked in block mode, unticked in
+    // allow mode. Bulk actions leave it out for the same reason.
+    fun blocksSettings(pkg: String, selected: Boolean) =
+        pkg == Constants.SETTINGS_PACKAGE && selected != allowMode
+
+    fun setSelected(pkg: String, selected: Boolean) {
+        if (blocksSettings(pkg, selected)) showSettingsWarning = true else selectedApps[pkg] = selected
+    }
+
     fun save() {
-        val selected = selectedApps.filter { it.value }.keys.toList()
-        viewModel.updateProfileApps(profileId, selected)
+        viewModel.updateProfileApps(
+            profileId, selection.mode, selection.blockedPackages, selection.allowedPackages,
+        )
         onBack()
     }
 
@@ -171,7 +196,7 @@ fun AppPickerScreen(
                         .clickable(onClick = onBack),
                 )
                 Text(
-                    stringResource(R.string.app_picker_title),
+                    appListTitle(selection.mode),
                     fontFamily = SatoshiFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 18.sp,
@@ -216,14 +241,32 @@ fun AppPickerScreen(
                     Spacer(Modifier.height(6.dp))
                 }
 
-                // --- Blocked apps card ---
+                // --- Block / allow mode ---
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    BlockedAppsCard(
-                        blockedApps = blockedApps,
-                        expanded = blockedCardExpanded,
-                        onToggleExpand = { blockedCardExpanded = !blockedCardExpanded },
-                        onRemoveApp = { pkg -> selectedApps[pkg] = false },
+                    AppListModeSelector(
+                        mode = selection.mode,
+                        onSelect = { mode ->
+                            selection.switchTo(mode) { AlwaysAllowedApps.suggestedAllowed(context) }
+                        },
                     )
+                }
+
+                // --- Chosen apps card ---
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    if (allowMode && chosenApps.isEmpty()) {
+                        NothingAllowedWarning()
+                    } else {
+                        SelectedAppsCard(
+                            mode = selection.mode,
+                            apps = chosenApps,
+                            expanded = blockedCardExpanded,
+                            onToggleExpand = { blockedCardExpanded = !blockedCardExpanded },
+                            onRemoveApp = { pkg -> setSelected(pkg, false) },
+                        )
+                    }
+                }
+                if (allowMode) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { AlwaysOpenNote() }
                 }
 
                 // --- Suggestions ---
@@ -231,7 +274,7 @@ fun AppPickerScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         SuggestionsSection(
                             suggestions = suggestions,
-                            onAddApp = { pkg -> selectedApps[pkg] = true },
+                            onAddApp = { pkg -> setSelected(pkg, true) },
                         )
                     }
                 }
@@ -257,15 +300,14 @@ fun AppPickerScreen(
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         BulkActions(
                             onAddAll = {
-                                // Settings only joins through its own card and confirmation.
                                 filteredApps
-                                    .filter { it.packageName != Constants.SETTINGS_PACKAGE }
+                                    .filterNot { blocksSettings(it.packageName, selected = true) }
                                     .forEach { app -> selectedApps[app.packageName] = true }
                             },
                             onRemoveAll = {
-                                filteredApps.forEach { app ->
-                                    selectedApps[app.packageName] = false
-                                }
+                                filteredApps
+                                    .filterNot { blocksSettings(it.packageName, selected = false) }
+                                    .forEach { app -> selectedApps[app.packageName] = false }
                             },
                         )
                     }
@@ -280,12 +322,7 @@ fun AppPickerScreen(
                         isSelected = selectedSnapshot[app.packageName] == true,
                         icon = iconCache[app.packageName],
                         onToggle = {
-                            val select = selectedSnapshot[app.packageName] != true
-                            if (select && app.packageName == Constants.SETTINGS_PACKAGE) {
-                                showSettingsWarning = true
-                            } else {
-                                selectedApps[app.packageName] = select
-                            }
+                            setSelected(app.packageName, selectedSnapshot[app.packageName] != true)
                         },
                     )
                 }
@@ -307,7 +344,7 @@ fun AppPickerScreen(
             actions = {
                 Button(
                     onClick = {
-                        selectedApps[Constants.SETTINGS_PACKAGE] = true
+                        selectedApps[Constants.SETTINGS_PACKAGE] = !allowMode
                         showSettingsWarning = false
                     },
                     modifier = Modifier.fillMaxWidth().height(50.dp),

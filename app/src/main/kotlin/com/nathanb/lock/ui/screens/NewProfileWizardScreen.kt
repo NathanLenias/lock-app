@@ -48,7 +48,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,6 +62,17 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nathanb.lock.R
+import androidx.compose.ui.platform.LocalContext
+import com.nathanb.lock.util.AlwaysAllowedApps
+import com.nathanb.lock.ui.screens.profile.appListTitle
+import com.nathanb.lock.ui.screens.profile.appCountLabel
+import com.nathanb.lock.ui.screens.apppicker.NothingAllowedWarning
+import com.nathanb.lock.ui.screens.apppicker.AppSelection
+import com.nathanb.lock.ui.screens.apppicker.AppListModeSelector
+import com.nathanb.lock.ui.screens.apppicker.AlwaysOpenNote
+import com.nathanb.lock.data.model.listedPackages
+import com.nathanb.lock.data.model.listMode
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.Profile
 import com.nathanb.lock.data.model.ProfileType
 import com.nathanb.lock.ui.screens.apppicker.AppCard
@@ -90,7 +100,7 @@ fun NewProfileWizardScreen(
     var name by remember { mutableStateOf("") }
     var fromScratch by remember { mutableStateOf(true) }
     var copyFromId by remember { mutableStateOf<Long?>(null) }
-    val selectedApps = remember { mutableStateMapOf<String, Boolean>() }
+    val selection = remember { AppSelection() }
     var durationMs by remember { mutableStateOf(DURATION_OPTIONS_MS[2]) }
     var makeDefault by remember { mutableStateOf(false) }
     var stepIndex by remember { mutableStateOf(0) }
@@ -110,17 +120,11 @@ fun NewProfileWizardScreen(
     val current = steps[safeIndex]
     val inputStepCount = steps.count { it != WizStep.RECAP }
 
-    val finalApps: List<String> = if (fromScratch) {
-        selectedApps.filter { it.value }.keys.toList()
-    } else {
-        profiles.find { it.id == copyFromId }?.blockedPackages.orEmpty()
-    }
+    val copied = if (fromScratch) null else profiles.find { it.id == copyFromId }
+    val finalMode = copied?.listMode ?: selection.mode
+    val finalAppCount = copied?.listedPackages?.size ?: selection.current.count { it.value }
     // Websites have no wizard step: a copied profile brings its own, a new one starts empty.
-    val finalDomains: List<String> = if (fromScratch) {
-        emptyList()
-    } else {
-        profiles.find { it.id == copyFromId }?.blockedDomains.orEmpty()
-    }
+    val finalDomains: List<String> = copied?.blockedDomains.orEmpty()
 
     fun goNext() {
         if (safeIndex < steps.lastIndex) stepIndex = safeIndex + 1
@@ -129,7 +133,9 @@ fun NewProfileWizardScreen(
                 name = name.trim(),
                 type = type,
                 durationMs = if (isNoEscape) durationMs else null,
-                apps = finalApps,
+                appMode = finalMode,
+                blockedPackages = copied?.blockedPackages ?: selection.blockedPackages,
+                allowedPackages = copied?.allowedPackages ?: selection.allowedPackages,
                 domains = finalDomains,
                 makeDefault = makeDefault && type == ProfileType.STANDARD,
             )
@@ -146,7 +152,7 @@ fun NewProfileWizardScreen(
     }
     val continueLabel = when {
         current == WizStep.RECAP -> stringResource(R.string.wizard_create)
-        current == WizStep.APPS -> stringResource(R.string.wizard_continue_count, finalApps.size)
+        current == WizStep.APPS -> stringResource(R.string.wizard_continue_count, finalAppCount)
         else -> stringResource(R.string.wizard_continue)
     }
 
@@ -259,12 +265,12 @@ fun NewProfileWizardScreen(
                     onSelectScratch = { fromScratch = true; copyFromId = null },
                     onSelectCopy = { id -> fromScratch = false; copyFromId = id },
                 )
-                WizStep.APPS -> StepApps(viewModel = viewModel, selectedApps = selectedApps)
+                WizStep.APPS -> StepApps(viewModel = viewModel, selection = selection)
                 WizStep.DURATION -> StepDuration(durationMs = durationMs, onSelect = { durationMs = it })
                 WizStep.RECAP -> StepRecap(
                     name = name,
                     isNoEscape = isNoEscape,
-                    appCount = finalApps.size,
+                    appsSummary = appCountLabel(finalMode, finalAppCount),
                     durationMinutes = (durationMs / 60_000L).toInt(),
                     makeDefault = makeDefault,
                     onToggleDefault = { makeDefault = it },
@@ -416,11 +422,11 @@ private fun StepNameSource(
             onClick = onSelectScratch,
         )
         profiles.forEach { p ->
-            val icons = p.blockedPackages.take(4).mapNotNull { viewModel.getAppIcon(it) }
+            val icons = p.listedPackages.take(4).mapNotNull { viewModel.getAppIcon(it) }
             SourceRow(
                 selected = !fromScratch && copyFromId == p.id,
                 title = stringResource(R.string.wizard_source_copy_title, p.name),
-                subtitle = stringResource(R.string.wizard_source_copy_subtitle, p.blockedPackages.size),
+                subtitle = p.appCountLabel(),
                 icons = icons,
                 onClick = { onSelectCopy(p.id) },
             )
@@ -475,8 +481,10 @@ private fun SourceRow(
 @Composable
 private fun StepApps(
     viewModel: LockViewModel,
-    selectedApps: androidx.compose.runtime.snapshots.SnapshotStateMap<String, Boolean>,
+    selection: AppSelection,
 ) {
+    val context = LocalContext.current
+    val selectedApps = selection.current
     val colors = LockTheme.colors
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
     val iconCache by viewModel.appIconCache.collectAsStateWithLifecycle()
@@ -509,8 +517,19 @@ private fun StepApps(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 Spacer(Modifier.height(8.dp))
+                AppListModeSelector(
+                    mode = selection.mode,
+                    onSelect = { mode ->
+                        selection.switchTo(mode) { AlwaysAllowedApps.suggestedAllowed(context) }
+                    },
+                )
+                Spacer(Modifier.height(16.dp))
+                if (selection.mode == AppListMode.ALLOW) {
+                    if (snapshot.none { it.value }) NothingAllowedWarning() else AlwaysOpenNote()
+                    Spacer(Modifier.height(16.dp))
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    WizLabel(stringResource(R.string.wizard_recap_apps))
+                    WizLabel(appListTitle(selection.mode))
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = stringResource(R.string.wizard_recap_apps_value, snapshot.count { it.value }),
@@ -593,7 +612,7 @@ private fun StepDuration(durationMs: Long, onSelect: (Long) -> Unit) {
 private fun StepRecap(
     name: String,
     isNoEscape: Boolean,
-    appCount: Int,
+    appsSummary: String,
     durationMinutes: Int,
     makeDefault: Boolean,
     onToggleDefault: (Boolean) -> Unit,
@@ -617,7 +636,7 @@ private fun StepRecap(
                 valueIsBadge = isNoEscape,
                 badgeNoEscape = true,
             )
-            RecapRow(stringResource(R.string.wizard_recap_apps), stringResource(R.string.wizard_recap_apps_value, appCount), valueIsBadge = false, badgeNoEscape = false)
+            RecapRow(stringResource(R.string.wizard_recap_apps), appsSummary, valueIsBadge = false, badgeNoEscape = false)
             if (isNoEscape) {
                 RecapRow(stringResource(R.string.wizard_recap_duration), stringResource(R.string.profile_duration_minutes, durationMinutes), valueIsBadge = false, badgeNoEscape = false)
             }

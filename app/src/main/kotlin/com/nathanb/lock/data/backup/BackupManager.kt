@@ -2,6 +2,7 @@ package com.nathanb.lock.data.backup
 
 import android.content.Context
 import android.net.Uri
+import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.GardenPlot
 import com.nathanb.lock.data.model.NfcTag
 import com.nathanb.lock.data.model.Profile
@@ -148,6 +149,10 @@ object BackupManager {
                     if (profile.blockedDomains.isNotEmpty()) {
                         put("blockedDomains", JSONArray(profile.blockedDomains))
                     }
+                    if (profile.appMode != AppListMode.BLOCK.value) put("appMode", profile.appMode)
+                    if (profile.allowedPackages.isNotEmpty()) {
+                        put("allowedPackages", JSONArray(profile.allowedPackages))
+                    }
                 })
             }
         }
@@ -217,6 +222,8 @@ object BackupManager {
             val packages = obj.getJSONArray("blockedPackages")
             // Absent before v4 backups — default to no website
             val domains = obj.optJSONArray("blockedDomains") ?: JSONArray()
+            // Absent before 1.6.0 backups: the profile blocks its list
+            val allowed = obj.optJSONArray("allowedPackages") ?: JSONArray()
             Profile(
                 id = obj.optLong("id", 0L),
                 name = obj.getString("name"),
@@ -226,6 +233,8 @@ object BackupManager {
                 durationMs = if (obj.has("durationMs")) obj.getLong("durationMs") else null,
                 continuity = obj.optBoolean("continuity", false),
                 blockedDomains = (0 until domains.length()).map { domains.getString(it) },
+                appMode = obj.optString("appMode", AppListMode.BLOCK.value),
+                allowedPackages = (0 until allowed.length()).map { allowed.getString(it) },
             )
         }
     }

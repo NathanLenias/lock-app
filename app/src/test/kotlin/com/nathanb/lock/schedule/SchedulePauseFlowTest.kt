@@ -164,7 +164,7 @@ class SchedulePauseFlowTest {
 
         assertTrue(repository.getLockState().isLocked)
         assertEquals(startedAt, repository.getLockState().sessionStartTime)
-        assertEquals(setOf("app.a"), repository.blockedPackages.value)
+        assertEquals(setOf("app.a"), repository.blockRule.value.blocked)
     }
 
     @Test
@@ -263,6 +263,6 @@ class SchedulePauseFlowTest {
         val state = repository.getLockState()
         assertTrue(state.isLocked)
         assertTrue(state.isScheduleOrigin)
-        assertEquals(setOf("app.a"), repository.blockedPackages.value)
+        assertEquals(setOf("app.a"), repository.blockRule.value.blocked)
     }
 }

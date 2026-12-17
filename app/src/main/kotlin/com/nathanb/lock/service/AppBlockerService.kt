@@ -9,6 +9,8 @@ import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import com.nathanb.lock.BuildConfig
 import com.nathanb.lock.LockApplication
+import com.nathanb.lock.data.model.BlockRule
+import com.nathanb.lock.util.AlwaysAllowedApps
 import com.nathanb.lock.util.AppPinning
 import com.nathanb.lock.util.Constants
 import kotlinx.coroutines.CoroutineScope
@@ -33,7 +35,13 @@ class AppBlockerService : AccessibilityService() {
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var blockedPackages: Set<String> = emptySet()
+    private var blockRule = BlockRule()
+
+    /** Never blocked, whatever the rule says. Resolved again for each session (see below). */
+    private var alwaysAllowed: Set<String> = Constants.WHITELISTED_PACKAGES
+
+    /** Packages looked up in the launcher during this session: app -> has an icon there. */
+    private val launchable = mutableMapOf<String, Boolean>()
     private var isEmergencyPaused = false
     private var isNoEscapeSession = false
     private var sessionStartTime: Long? = null
@@ -58,16 +66,21 @@ class AppBlockerService : AccessibilityService() {
         if (BuildConfig.DEBUG) Log.d(TAG, "Service connected")
         overlayManager = BlockOverlayManager(this)
         homeTracker = HomeConfirmationTracker(
-            launcherPackages = resolveLauncherPackages(),
+            launcherPackages = AlwaysAllowedApps.homePackages(this),
             ownPackage = packageName,
         )
         unlockDeferral = UnlockDeferral(this) { blockForegroundIfNeeded() }.also { it.register() }
 
         val app = application as LockApplication
         scope.launch {
-            app.repository.blockedPackages.collect { packages ->
-                blockedPackages = packages
-                if (BuildConfig.DEBUG) Log.d(TAG, "Blocked packages updated: ${packages.size} apps")
+            app.repository.blockRule.collect { rule ->
+                // The default dialer or launcher may have changed since the last session.
+                alwaysAllowed = AlwaysAllowedApps.resolve(this@AppBlockerService)
+                launchable.clear()
+                blockRule = rule
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Block rule updated: ${rule.blocked.size} blocked, allowed only: ${rule.allowedOnly?.size}")
+                }
                 // A schedule window starting while the user is in a newly blocked app.
                 blockForegroundIfNeeded()
             }
@@ -107,9 +120,7 @@ class AppBlockerService : AccessibilityService() {
             homeRetryJob = null
         }
 
-        if (packageName in Constants.WHITELISTED_PACKAGES) return
-
-        if (packageName in blockedPackages) {
+        if (isBlocked(packageName)) {
             // Only react to real screens. Blocked apps also emit window events for popups,
             // menus and banners, sometimes while already in the background (Gmail shows
             // one ~1 s after launch), and those must not re-trigger the overlay.
@@ -122,6 +133,13 @@ class AppBlockerService : AccessibilityService() {
         }
     }
 
+    private fun isBlocked(packageName: String): Boolean =
+        packageName !in alwaysAllowed && blockRule.blocks(packageName, ::isLaunchable)
+
+    private fun isLaunchable(packageName: String): Boolean = launchable.getOrPut(packageName) {
+        packageManager.getLaunchIntentForPackage(packageName) != null
+    }
+
     /**
      * Blocking only reacts to windows opening. When it starts again while a blocked app is
      * already on screen (end of an emergency pause, a schedule window starting), no window
@@ -130,7 +148,7 @@ class AppBlockerService : AccessibilityService() {
     private fun blockForegroundIfNeeded() {
         if (isEmergencyPaused) return
         val packageName = foregroundActivityPackage ?: return
-        if (packageName in Constants.WHITELISTED_PACKAGES || packageName !in blockedPackages) return
+        if (!isBlocked(packageName)) return
         if (!unlockDeferral.userIsPresent()) {
             if (BuildConfig.DEBUG) Log.d(TAG, "Screen off or locked, check deferred to unlock: $packageName")
             return
@@ -166,8 +184,8 @@ class AppBlockerService : AccessibilityService() {
         if (BuildConfig.DEBUG) Log.d(TAG, "Blocked app is pinned: $packageName")
         pinnedWatchJob = scope.watchPinnedBlock(
             isPinned = { AppPinning.isActive(this) },
-            blockingActive = { blockedPackages.isNotEmpty() && !isEmergencyPaused },
-            foregroundStillBlocked = { lastWindowPackage in blockedPackages },
+            blockingActive = { !blockRule.isEmpty && !isEmergencyPaused },
+            foregroundStillBlocked = { lastWindowPackage?.let(::isBlocked) == true },
             onDismiss = { overlayManager.dismiss() },
             onBlockNormally = { lastWindowPackage?.let { block(it) } },
         )
@@ -207,7 +225,7 @@ class AppBlockerService : AccessibilityService() {
         homeRetryJob?.cancel()
         homeRetryJob = scope.launch {
             delay(HOME_CONFIRMATION_TIMEOUT_MS)
-            if (homeTracker.shouldRetry() && !isEmergencyPaused && blockedPackages.isNotEmpty()) {
+            if (homeTracker.shouldRetry() && !isEmergencyPaused && !blockRule.isEmpty) {
                 if (BuildConfig.DEBUG) Log.w(TAG, "Home not confirmed, launching home")
                 launchHome()
             }
@@ -223,21 +241,6 @@ class AppBlockerService : AccessibilityService() {
             true
         } catch (_: PackageManager.NameNotFoundException) {
             false
-        }
-    }
-
-    /**
-     * The default launcher plus the known launcher packages. Resolving dynamically
-     * matters because OEM launchers (Samsung, OnePlus, ...) are not in the whitelist.
-     */
-    private fun resolveLauncherPackages(): Set<String> {
-        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val resolved = packageManager
-            .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName
-        return buildSet {
-            resolved?.let { add(it) }
-            addAll(Constants.KNOWN_LAUNCHER_PACKAGES)
         }
     }
 

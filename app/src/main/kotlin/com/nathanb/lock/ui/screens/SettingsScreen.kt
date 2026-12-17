@@ -73,6 +73,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nathanb.lock.BuildConfig
 import com.nathanb.lock.R
+import com.nathanb.lock.data.model.listedPackages
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import com.nathanb.lock.ui.components.LockBottomSheet
@@ -143,7 +144,6 @@ fun SettingsScreen(
         viewModel.ensureInstalledAppsLoaded()
     }
 
-    val blockedPackages = profile?.blockedPackages.orEmpty()
     val allPermissionsOk = overlayOk && accessibilityOk
 
     val themeModeLabel = when (themeMode) {
@@ -193,7 +193,7 @@ fun SettingsScreen(
                 // --- Profils : hero (défaut) + entrée "Tous les profils" ---
                 SectionHeader(stringResource(R.string.profiles_section_title))
                 val heroProfile = sortedProfiles.firstOrNull()
-                val heroIcons = heroProfile?.blockedPackages?.take(5)
+                val heroIcons = heroProfile?.listedPackages?.take(5)
                     ?.mapNotNull { viewModel.getAppIcon(it) } ?: emptyList()
                 if (heroProfile != null) {
                     ProfileCard(

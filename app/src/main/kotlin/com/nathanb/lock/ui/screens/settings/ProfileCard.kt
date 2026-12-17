@@ -38,6 +38,8 @@ import androidx.compose.ui.res.stringResource
 import com.nathanb.lock.R
 import com.nathanb.lock.data.model.Profile
 import com.nathanb.lock.data.model.ProfileType
+import com.nathanb.lock.data.model.listedPackages
+import com.nathanb.lock.ui.screens.profile.appsSentence
 import com.nathanb.lock.ui.theme.LockTheme
 import com.nathanb.lock.ui.theme.SatoshiFamily
 
@@ -49,7 +51,6 @@ internal fun ProfileCard(
 ) {
     val colors = LockTheme.colors
     val isNoEscape = ProfileType.fromValue(profile.type) == ProfileType.NO_ESCAPE
-    val blockedCount = profile.blockedPackages.size
 
     Card(
         modifier = Modifier
@@ -103,13 +104,8 @@ internal fun ProfileCard(
                         fontSize = 16.sp,
                         color = colors.onSurface,
                     )
-                    val subtitle = if (isNoEscape) {
-                        stringResource(R.string.profile_apps_count_inaccessible, blockedCount)
-                    } else {
-                        stringResource(R.string.profile_apps_count_blocked, blockedCount)
-                    }
                     Text(
-                        text = subtitle,
+                        text = profile.appsSentence(),
                         fontFamily = SatoshiFamily,
                         fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
@@ -139,7 +135,7 @@ internal fun ProfileCard(
                 )
             }
 
-            AppIconsRow(icons = appIconBitmaps, totalCount = blockedCount)
+            AppIconsRow(icons = appIconBitmaps, totalCount = profile.listedPackages.size)
         }
     }
 }

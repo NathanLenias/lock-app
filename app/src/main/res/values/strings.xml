@@ -138,7 +138,6 @@
     <string name="app_picker_title">Apps to block</string>
     <string name="app_picker_search">Search for an app…</string>
     <string name="app_picker_suggestions">Suggestions</string>
-    <string name="app_picker_blocked_count">%d apps blocked</string>
     <string name="app_picker_expand">Tap to expand</string>
     <string name="app_picker_collapse">Tap to collapse</string>
     <string name="app_picker_no_blocked">No blocked apps</string>
@@ -410,10 +409,7 @@
     <string name="setup_nfc_desc">Required to lock and unlock your phone</string>
     <string name="setup_nfc_cta">Scan</string>
     <string name="setup_permissions_done">Permissions granted</string>
-    <string name="setup_apps_done_one">App selected</string>
     <string name="setup_apps_done_many">Apps selected</string>
-    <string name="setup_apps_done_count_one">%d app blocked</string>
-    <string name="setup_apps_done_count_many">%d apps blocked</string>
     <string name="setup_nfc_done">NFC tag paired</string>
 
     <!-- Manual Mode -->
@@ -492,7 +488,6 @@
     <string name="profiles_manage_subtitle">Manage your blocking modes</string>
     <string name="profiles_count_badge">%1$d / %2$d</string>
     <string name="profiles_max_reached_text">Maximum of %d profiles reached.</string>
-    <string name="profile_row_subtitle">%1$s · %2$d apps</string>
 
     <!-- New profile wizard -->
     <string name="wizard_title">New profile</string>
@@ -511,7 +506,6 @@
     <string name="wizard_source_scratch_title">Start from scratch</string>
     <string name="wizard_source_scratch_subtitle">No app selected</string>
     <string name="wizard_source_copy_title">Copy from %s</string>
-    <string name="wizard_source_copy_subtitle">%d apps</string>
     <string name="wizard_duration_info">This profile is no-escape: choose its duration.</string>
     <string name="wizard_duration_label">Blocking duration</string>
     <string name="wizard_duration_warning">Once started, it can\'t be stopped before the timer ends.</string>
@@ -598,10 +592,9 @@
     <string name="schedule_days_required">Select at least one day</string>
     <string name="schedule_same_time_error">Start and end times must differ</string>
     <string name="schedule_profiles_label">Profiles to block</string>
-    <string name="schedule_profiles_hint">The apps of the selected profiles are blocked during the window.</string>
+    <string name="schedule_profiles_hint">The chosen profiles apply during the window.</string>
     <string name="schedule_add_profile">Add a profile</string>
     <string name="schedule_no_profile">No profile</string>
-    <string name="schedule_profile_apps">%1$d apps</string>
     <string name="schedule_picker_title">Profiles to block</string>
     <string name="schedule_picker_empty">No standard profile available.</string>
     <string name="schedule_save">Save</string>
@@ -704,5 +697,39 @@
     <plurals name="websites_count">
         <item quantity="one">%1$d website</item>
         <item quantity="other">%1$d websites</item>
+    </plurals>
+
+    <!-- Block or allow: the two ways a profile reads its app list -->
+    <string name="app_mode_block">Block apps</string>
+    <string name="app_mode_allow">Allow apps</string>
+    <string name="app_mode_block_hint">Only the apps you choose are blocked.</string>
+    <string name="app_mode_allow_hint">Only these apps will stay available. All the others will be blocked, including the ones you install later.</string>
+    <string name="app_mode_always_open">The phone app, the home screen and Lock always stay available.</string>
+    <string name="app_mode_nothing_allowed_title">Everything will be blocked</string>
+    <string name="app_mode_nothing_allowed_body">No app is allowed. Choose at least one app to keep available during your sessions.</string>
+    <string name="app_picker_title_allowed">Allowed apps</string>
+    <string name="profile_apps_none_allowed">Everything is blocked, no app is allowed</string>
+    <string name="profile_row_summary">%1$s · %2$s</string>
+    <string name="profile_se_confirm_body_allowed">For %d minutes, only the allowed apps will stay available. No unlocking possible before the end.</string>
+    <string name="home_status_all_blocked">EVERYTHING\nBLOCKED</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="one">%1$d app blocked</item>
+        <item quantity="other">%1$d apps blocked</item>
+    </plurals>
+    <plurals name="apps_allowed_count">
+        <item quantity="one">%1$d app allowed</item>
+        <item quantity="other">%1$d apps allowed</item>
+    </plurals>
+    <plurals name="profile_apps_allowed_rest_blocked">
+        <item quantity="one">%1$d app allowed, everything else is blocked</item>
+        <item quantity="other">%1$d apps allowed, everything else is blocked</item>
+    </plurals>
+    <plurals name="home_status_allowed">
+        <item quantity="one">%1$d APP\nALLOWED</item>
+        <item quantity="other">%1$d APPS\nALLOWED</item>
+    </plurals>
+    <plurals name="notification_session_active_allowed">
+        <item quantity="one">Session active · %1$d app allowed</item>
+        <item quantity="other">Session active · %1$d apps allowed</item>
     </plurals>
 </resources>
