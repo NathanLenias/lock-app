@@ -67,7 +67,7 @@ fun OnboardingScreen(
     val lockState by viewModel.lockState.collectAsStateWithLifecycle()
     var hasCompleted by remember { mutableStateOf(false) }
     var nfcPairingSuccess by remember { mutableStateOf(false) }
-    // Held here, not in the page: the pager drops pages that are two swipes away.
+    // Held here, not in the page: the pager drops pages that are two steps away.
     val selectedApps = remember { mutableStateMapOf<String, Boolean>() }
     var savedApps by remember { mutableStateOf<List<String>?>(null) }
 
@@ -94,8 +94,7 @@ fun OnboardingScreen(
         }
     }
 
-    // Saved once the app page is behind, whether the user tapped or swiped. An empty choice
-    // still creates the default profile: later flows (home checklist app picker, NFC
+    // Saved once the app page is behind. An empty choice still creates the default profile: later flows (home checklist app picker, NFC
     // fallback) need a real profile id.
     LaunchedEffect(pagerState.settledPage) {
         val apps = selectedApps.filter { it.value }.keys.toList()
@@ -140,6 +139,10 @@ fun OnboardingScreen(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
+            // Swiping is for the presentation; from the permissions on, each step is a choice
+            // made with its buttons. settledPage, not currentPage: the latter changes halfway
+            // through the swipe and would cut it there.
+            userScrollEnabled = pagerState.settledPage < PAGE_PERMISSIONS,
             beyondViewportPageCount = 1,
         ) { page ->
             when (page) {
@@ -164,7 +167,7 @@ fun OnboardingScreen(
                     writeExhausted = pairingWriteExhaustedUid != null,
                     onPairAnyway = { viewModel.pairAnywayWithoutWrite() },
                     onSkip = ::goNext,
-                    // The user may have swiped away meanwhile, and the page next door replays it.
+                    // The user may have left meanwhile, and the page next door replays it.
                     onSuccessAnimationEnd = { if (pagerState.currentPage == PAGE_NFC) goNext() },
                 )
                 PAGE_DONE -> CompletionPage(
