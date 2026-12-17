@@ -14,6 +14,13 @@ Lock turns any NFC tag into a physical switch for your focus: tap it to block yo
 ![Platform](https://img.shields.io/badge/platform-Android%2013%2B-brightgreen)
 ![Kotlin](https://img.shields.io/badge/Kotlin-100%25-purple)
 
+<p>
+  <img src=".github/screenshots/session.png" width="24%" alt="A session in progress: 3 apps allowed, with a timer">
+  <img src=".github/screenshots/blocked-app.png" width="24%" alt="The screen shown when a blocked app is opened">
+  <img src=".github/screenshots/profile.png" width="24%" alt="A profile that only allows three apps">
+  <img src=".github/screenshots/stats.png" width="24%" alt="Statistics: streak, total time and recent sessions">
+</p>
+
 ## Download
 
 Lock is available in two ways:
@@ -25,15 +32,24 @@ Lock is available in two ways:
 
 ## Features
 
-- **NFC toggle**: pair one or more NFC tags; scanning a paired tag locks or unlocks your phone's distracting apps, even when the app isn't running
-- **Profiles**: different app lists for different contexts (Work, Sleep, Focus...), including temporary and no-escape session types
+### Blocking
+- **NFC toggle**: pair up to 5 tags; scanning one locks or unlocks your apps, even when Lock isn't running
 - **Block or allow only**: block a list of apps, or allow a short list and block everything else
-- **Notifications on hold** (optional): those from blocked apps wait until the end of the session
-- **Manual mode**: no tag? Lock and unlock from the app, with timed sessions
-- **Session stats**: history, streaks, weekly charts and total focused time
-- **Safety valves**: emergency unlocks (limited), a 5-hour session timeout, and uninstalling always restores access
-- **Private by design**: no account, no network calls, everything stays on your device; JSON backup/export included
-- **Localized**: English, French, German, Turkish, Korean, Japanese. Light and dark themes.
+- **Websites** (optional): block sites in your browser, with a list per profile
+- **Notifications on hold** (optional): those from blocked apps wait until the end of the session. Calls and alarms always come through
+- **Profiles**: different lists for different contexts (Work, Sleep, Focus...), each with its own tag if you want
+- **Sessions with no escape**: a timer, and no way to unblock before it ends
+- **Schedules**: block at set days and times. A scan can end the block or pause it, with a limit on the number of pauses
+- **Manual mode**: no tag? Lock and unlock from the app
+
+### Staying motivated
+- **Stats**: history, streaks, weekly charts and total focused time
+- **Garden**: an hour of session earns a drop to plant and grow flowers, bushes and trees
+
+### Staying in control
+- **Safety valves**: a limited number of emergency unlocks, a maximum session duration (5 hours by default, adjustable), and uninstalling always restores access
+- **Private by design**: no account, no ads, no tracking. Lock doesn't even request the internet permission; your data stays on your device, with a JSON backup you control
+- **Localized**: English, French, German, Turkish, Korean, Japanese. Light and dark themes
 
 ## How it works
 
@@ -41,13 +57,23 @@ Lock is available in two ways:
 2. When a blocked app opens, Lock bounces you back to the home screen and shows a gentle overlay
 3. Lock/unlock state is toggled by scanning a paired NFC tag (Reader Mode in the foreground, NDEF intent routing from the background; pairing writes an [AAR](https://developer.android.com/develop/connectivity/nfc/nfc#aar) to the tag so Android launches Lock automatically)
 
+### Permissions
+
+| Permission | Why | Required |
+|---|---|---|
+| Accessibility service | See which app opens, to block it. It cannot read the content of your screen | Yes |
+| Display over other apps | Show the block screen | Yes |
+| Accessibility service "Lock: websites" | Read the address bar of your browser, to block websites | Only for websites |
+| Notification access | Hold the notifications of blocked apps | Only for notifications |
+| Ignore battery optimizations | Keep blocking reliable | Recommended |
+
 No device-admin tricks, no VPN, no root. The blocklist, sessions and settings live in a local Room database and DataStore.
 
 ## Tech stack
 
 - 100% Kotlin, single-activity Jetpack Compose (Material 3, custom design system)
 - Room + DataStore, Kotlin Coroutines/Flow
-- No third-party runtime dependencies beyond AndroidX
+- Few dependencies beyond AndroidX: [Lottie](https://github.com/airbnb/lottie-android) for an animation, and the Google Play review library
 
 ## Building from source
 
@@ -74,6 +100,12 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 NFC features need a physical device with NFC hardware (min SDK 33 / Android 13).
+
+Run the unit tests with `./gradlew testDebugUnitTest`.
+
+## Contributing
+
+Bug reports and ideas are welcome in the [issues](https://github.com/NathanLenias/lock-app/issues). Native speakers: corrections to the translations are especially useful (`app/src/main/res/values-xx/strings.xml`).
 
 ## Support
 
