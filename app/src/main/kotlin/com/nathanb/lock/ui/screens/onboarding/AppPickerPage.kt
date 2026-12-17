@@ -27,10 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -55,14 +55,14 @@ import com.nathanb.lock.util.Constants
 @Composable
 internal fun AppPickerPage(
     viewModel: LockViewModel,
-    onNext: (selectedPackages: List<String>) -> Unit,
+    selectedApps: SnapshotStateMap<String, Boolean>,
+    onNext: () -> Unit,
     onSkip: () -> Unit,
 ) {
     val colors = LockTheme.colors
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
     val isLoading by viewModel.installedAppsLoading.collectAsStateWithLifecycle()
     val iconCache by viewModel.appIconCache.collectAsStateWithLifecycle()
-    val selectedApps = remember { mutableStateMapOf<String, Boolean>() }
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf(AppCategory.ALL) }
@@ -248,10 +248,7 @@ internal fun AppPickerPage(
             ) {
                 OnboardingButton(
                     text = stringResource(R.string.onboarding_apps_cta, selectedApps.count { it.value }),
-                    onClick = {
-                        val selected = selectedApps.filter { it.value }.keys.toList()
-                        onNext(selected)
-                    },
+                    onClick = onNext,
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(

@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,6 +67,9 @@ fun OnboardingScreen(
     val lockState by viewModel.lockState.collectAsStateWithLifecycle()
     var hasCompleted by remember { mutableStateOf(false) }
     var nfcPairingSuccess by remember { mutableStateOf(false) }
+    // Held here, not in the page: the pager drops pages that are two swipes away.
+    val selectedApps = remember { mutableStateMapOf<String, Boolean>() }
+    var savedApps by remember { mutableStateOf<List<String>?>(null) }
 
     val setupStatus = SetupStatus(
         permissionsOk = PermissionHelper.isAccessibilityServiceEnabled(context)
@@ -85,10 +89,23 @@ fun OnboardingScreen(
     LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage == PAGE_NFC) {
             viewModel.enableNfcPairing()
+        } else {
+            viewModel.nfcManager.disablePairingMode()
         }
     }
 
-    BackHandler(enabled = pagerState.currentPage in PAGE_SCAN..PAGE_NFC) {
+    // Saved once the app page is behind, whether the user tapped or swiped. An empty choice
+    // still creates the default profile: later flows (home checklist app picker, NFC
+    // fallback) need a real profile id.
+    LaunchedEffect(pagerState.settledPage) {
+        val apps = selectedApps.filter { it.value }.keys.toList()
+        if (pagerState.settledPage > PAGE_APPS && apps != savedApps) {
+            savedApps = apps
+            viewModel.createDefaultProfile(apps)
+        }
+    }
+
+    BackHandler(enabled = pagerState.currentPage >= PAGE_SCAN) {
         scope.launch {
             pagerState.animateScrollToPage(pagerState.currentPage - 1)
         }
@@ -123,7 +140,6 @@ fun OnboardingScreen(
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
-            userScrollEnabled = false,
             beyondViewportPageCount = 1,
         ) { page ->
             when (page) {
@@ -134,18 +150,10 @@ fun OnboardingScreen(
                 PAGE_PERMISSIONS -> PermissionsPage(onNext = ::goNext)
                 PAGE_APPS -> AppPickerPage(
                     viewModel = viewModel,
-                    onNext = { selectedPackages ->
-                        if (selectedPackages.isNotEmpty()) {
-                            viewModel.createDefaultProfile(selectedPackages)
-                        } else {
-                            viewModel.ensureDefaultProfile()
-                        }
-                        goNext()
-                    },
-                    // Skipping must still create the (empty) default profile: later flows
-                    // (home checklist app picker, NFC fallback) need a real profile id.
+                    selectedApps = selectedApps,
+                    onNext = ::goNext,
                     onSkip = {
-                        viewModel.ensureDefaultProfile()
+                        selectedApps.clear()
                         goNext()
                     },
                 )
@@ -156,7 +164,8 @@ fun OnboardingScreen(
                     writeExhausted = pairingWriteExhaustedUid != null,
                     onPairAnyway = { viewModel.pairAnywayWithoutWrite() },
                     onSkip = ::goNext,
-                    onSuccessAnimationEnd = ::goNext,
+                    // The user may have swiped away meanwhile, and the page next door replays it.
+                    onSuccessAnimationEnd = { if (pagerState.currentPage == PAGE_NFC) goNext() },
                 )
                 PAGE_DONE -> CompletionPage(
                     isVisible = pagerState.currentPage == PAGE_DONE,

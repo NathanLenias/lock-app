@@ -751,6 +751,7 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Onboarding choice: creates the default profile, or updates it. An empty list is fine. */
     fun createDefaultProfile(blockedPackages: List<String>) {
         viewModelScope.launch {
             val existing = profiles.value
@@ -758,19 +759,6 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
                 repository.createProfile(getApplication<Application>().getString(R.string.default_profile_name), blockedPackages)
             } else {
                 repository.updateProfile(existing.first().copy(blockedPackages = blockedPackages))
-            }
-        }
-    }
-
-    /**
-     * Guarantees a default profile exists without touching an existing one.
-     * Called when the onboarding app picker is skipped, so later flows (home checklist,
-     * NFC fallback) always have a real profile id to work with.
-     */
-    fun ensureDefaultProfile() {
-        viewModelScope.launch {
-            if (profiles.value.isEmpty()) {
-                repository.createProfile(getApplication<Application>().getString(R.string.default_profile_name), emptyList())
             }
         }
     }
