@@ -3,6 +3,7 @@ package com.nathanb.lock.ui.screens
 import com.nathanb.lock.ui.components.SupportBottomSheet
 import com.nathanb.lock.ui.components.SupportCard
 import com.nathanb.lock.ui.components.ChangelogCard
+import com.nathanb.lock.ui.components.FitLinesText
 import com.nathanb.lock.ui.components.openSupportPage
 import com.nathanb.lock.ui.components.SupportPill
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -53,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -468,7 +470,7 @@ fun HomeScreen(
             }
             val homeStatus: @Composable () -> Unit = {
                 // Status text
-                Text(
+                FitLinesText(
                     text = when {
                         isEmergencyActive -> stringResource(R.string.home_status_pause)
                         schedulePauseActive -> stringResource(R.string.home_status_pause)
@@ -479,8 +481,12 @@ fun HomeScreen(
                         visualLocked -> if (appCount <= 1) stringResource(R.string.home_status_locked_one, appCount) else stringResource(R.string.home_status_locked_many, appCount)
                         else -> stringResource(R.string.home_status_free)
                     },
-                    fontSize = 48.sp,
-                    fontWeight = FontWeight.Black,
+                    style = TextStyle(
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 4.sp,
+                        lineHeight = 56.sp,
+                    ),
                     color = when {
                         isUnlocking -> colors.primary
                         isSoftLock && visualLocked -> ManualOrange
@@ -488,9 +494,6 @@ fun HomeScreen(
                         schedulePauseActive -> colors.onSurfaceVariant
                         else -> colors.primary
                     },
-                    letterSpacing = 4.sp,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 56.sp,
                 )
 
                 Spacer(Modifier.height(16.dp))

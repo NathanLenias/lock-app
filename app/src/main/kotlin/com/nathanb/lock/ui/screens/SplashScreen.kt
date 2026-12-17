@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -30,11 +30,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nathanb.lock.R
+import com.nathanb.lock.ui.components.FitLinesText
 import com.nathanb.lock.ui.theme.LockTheme
 import kotlinx.coroutines.delay
 
@@ -214,13 +215,15 @@ fun SplashScreen(
 
             Spacer(Modifier.height(32.dp))
 
-            Text(
+            FitLinesText(
                 text = text,
-                fontSize = textSize,
-                fontWeight = FontWeight.Black,
+                style = TextStyle(
+                    fontSize = textSize,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 4.sp,
+                ),
                 color = accentColor,
-                letterSpacing = 4.sp,
-                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 32.dp),
             )
         }
     }
