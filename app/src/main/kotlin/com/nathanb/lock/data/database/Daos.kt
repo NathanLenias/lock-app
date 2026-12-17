@@ -56,6 +56,9 @@ interface SessionDao {
     @Query("SELECT COUNT(*) FROM sessions WHERE endTime IS NOT NULL")
     fun getCompletedCount(): Flow<Int>
 
+    @Query("SELECT COUNT(*) FROM sessions WHERE endTime IS NOT NULL AND (endReason IS NULL OR endReason != :reason)")
+    fun getCompletedCountExcept(reason: String): Flow<Int>
+
     @Query("SELECT COALESCE(SUM(endTime - startTime), 0) FROM sessions WHERE endTime IS NOT NULL")
     fun getTotalBlockedMs(): Flow<Long>
 

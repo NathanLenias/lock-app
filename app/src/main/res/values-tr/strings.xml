@@ -435,10 +435,6 @@
     <string name="manual_mode_nfc_nudge_cta">NFC etiketi eşleştir</string>
     <string name="manual_mode_separator">veya</string>
 
-    <!-- Support -->
-    <string name="support_title">Lock\'u destekleyin</string>
-    <string name="support_body" formatted="false">Lock tek bir kişi tarafından geliştiriliyor, %100\u00A0ücretsiz ve öyle kalacak. Uygulamayı beğeniyor ve her gün işinize yarıyorsa, sembolik de olsa desteğiniz yeni özelliklerin geliştirilmesine ve uygulamanın güncel tutulmasına katkı sağlar.\n\nŞimdiden teşekkürler ❤️</string>
-    <string name="support_cta">Lock\'u destekliyorum</string>
 
     <!-- Onboarding: Common -->
     <string name="onboarding_continue">Devam</string>
@@ -571,10 +567,18 @@
     <string name="profile_perm_required_cta">Erişilebilirliği etkinleştir</string>
     <string name="home_status_locked_no_escape">KAÇIŞ\nYOK</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Lock\'u beğendiniz mi?</string>
-    <string name="inapp_support_body">Lock tek bir kişi tarafından, reklamsız ve izlemesiz olarak geliştiriliyor. Küçük bir destek, uygulamanın ücretsiz kalmasına ve yeni özelliklerin geliştirilmesine yardımcı olur.</string>
-    <string name="inapp_support_cta">Projeyi destekle</string>
-    <string name="inapp_support_later">Belki daha sonra</string>
+    <string name="support_sheet_title">Nathan\'a bir kahve?</string>
+    <string name="support_sheet_body">Lock tek bir kişi tarafından geliştiriliyor, ücretsiz ve öyle kalacak.\nLock\'u beğeniyorsanız ve her gün işinize yarıyorsa, sembolik de olsa desteğiniz yeni özelliklerin ve güncellemelerin finansmanına katkı sağlar.</string>
+    <string name="support_sheet_thanks">Teşekkürler</string>
+    <string name="support_sheet_cta">Projeyi destekliyorum</string>
+    <string name="prompt_later">Daha sonra</string>
+    <string name="support_card_title">Projeye yardım etmek ister misiniz?</string>
+    <string name="support_card_body">Lock tek bir kişi tarafından geliştiriliyor. Sembolik de olsa desteğiniz uygulamanın gelişmesine yardımcı olur.</string>
+    <string name="support_card_cta">Kahve ısmarla</string>
+    <string name="review_card_body">Bir yorum, Lock\'un tanınmasına yardımcı olur.</string>
+    <string name="review_card_cta">Yorum yap</string>
+    <string name="review_stop_title">Lock\'u değerlendirmeniz artık istenmesin mi?</string>
+    <string name="review_stop_cta">Artık sorma</string>
     <string name="inapp_changelog_version">SÜRÜM %s</string>
     <string name="inapp_changelog_title">Lock\'ta yenilikler</string>
     <string name="inapp_changelog_cta">Keşfet</string>

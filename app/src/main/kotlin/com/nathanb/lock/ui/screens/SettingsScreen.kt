@@ -78,7 +78,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import com.nathanb.lock.ui.components.LockBottomSheet
 import com.nathanb.lock.ui.components.SupportPill
-import com.nathanb.lock.ui.components.SupportBottomSheet
+import com.nathanb.lock.ui.components.SupportSheet
+import com.nathanb.lock.ui.components.openSupportPage
 import com.nathanb.lock.ui.screens.settings.BreathingBottomSheet
 import com.nathanb.lock.ui.screens.settings.ProfileCard
 import com.nathanb.lock.ui.screens.settings.AllProfilesCard
@@ -430,6 +431,7 @@ fun SettingsScreen(
                         .fillMaxWidth()
                         .height(52.dp)
                         .clickable {
+                            viewModel.endReview()
                             RateHelper.openPlayStore(context)
                         }
                         .padding(horizontal = 16.dp),
@@ -518,7 +520,14 @@ fun SettingsScreen(
 
     // --- Support Bottom Sheet ---
     if (showSupportSheet) {
-        SupportBottomSheet(onDismiss = { showSupportSheet = false })
+        SupportSheet(
+            onSupport = {
+                showSupportSheet = false
+                viewModel.recordSupportGiven()
+                openSupportPage(context)
+            },
+            onDismiss = { showSupportSheet = false },
+        )
     }
 }
 

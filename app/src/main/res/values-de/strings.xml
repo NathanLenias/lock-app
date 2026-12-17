@@ -435,10 +435,6 @@
     <string name="manual_mode_nfc_nudge_cta">NFC-Tag koppeln</string>
     <string name="manual_mode_separator">oder</string>
 
-    <!-- Support -->
-    <string name="support_title">Lock unterstützen</string>
-    <string name="support_body" formatted="false">Lock wird von einer einzigen Person entwickelt, ist zu 100 % kostenlos und bleibt es auch. Wenn Ihnen die App gefällt und sie Ihnen täglich hilft, hilft Ihre Unterstützung, auch eine symbolische, künftige Funktionen zu finanzieren und die App aktuell zu halten.\n\nVielen Dank im Voraus ❤️</string>
-    <string name="support_cta">Ich unterstütze Lock</string>
 
     <!-- Onboarding: Common -->
     <string name="onboarding_continue">Weiter</string>
@@ -571,10 +567,18 @@
     <string name="profile_perm_required_cta">Bedienungshilfen aktivieren</string>
     <string name="home_status_locked_no_escape">UNAUFHEBBAR</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Gefällt Ihnen Lock?</string>
-    <string name="inapp_support_body">Lock wird von einer einzigen Person entwickelt, ohne Werbung und Tracking. Eine kleine Unterstützung hilft, die App kostenlos zu halten und die nächsten Funktionen zu bauen.</string>
-    <string name="inapp_support_cta">Das Projekt unterstützen</string>
-    <string name="inapp_support_later">Vielleicht später</string>
+    <string name="support_sheet_title">Ein Kaffee für Nathan?</string>
+    <string name="support_sheet_body">Lock wird von einer einzigen Person entwickelt, ist kostenlos und bleibt es auch.\nWenn Ihnen Lock gefällt und im Alltag hilft, trägt Ihre Unterstützung, auch eine symbolische, dazu bei, die nächsten Funktionen und Updates zu finanzieren.</string>
+    <string name="support_sheet_thanks">Danke</string>
+    <string name="support_sheet_cta">Projekt unterstützen</string>
+    <string name="prompt_later">Später</string>
+    <string name="support_card_title">Möchten Sie dem Projekt helfen?</string>
+    <string name="support_card_body">Lock wird von einer einzigen Person entwickelt. Ihre Unterstützung, auch eine symbolische, hilft, die App zu verbessern.</string>
+    <string name="support_card_cta">Kaffee spendieren</string>
+    <string name="review_card_body">Eine Bewertung hilft, Lock bekannter zu machen.</string>
+    <string name="review_card_cta">Bewertung abgeben</string>
+    <string name="review_stop_title">Nicht mehr nach einer Bewertung für Lock fragen?</string>
+    <string name="review_stop_cta">Nicht mehr fragen</string>
     <string name="inapp_changelog_version">VERSION %s</string>
     <string name="inapp_changelog_title">Neu in Lock</string>
     <string name="inapp_changelog_cta">Entdecken</string>

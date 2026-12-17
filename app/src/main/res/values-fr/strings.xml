@@ -14,9 +14,6 @@
     <string name="action_save">Enregistrer</string>
     <string name="action_edit">Modifier</string>
     <string name="action_support">Support</string>
-    <string name="support_title">Soutenir Lock</string>
-    <string name="support_body" formatted="false">Lock est développé par une seule personne, est 100\u00A0% gratuite et le restera. Si l\'app vous plaît et vous aide au quotidien, votre soutien, même symbolique, aide à financer les prochaines fonctionnalités et à maintenir l\'app à jour.\n\nMerci d\'avance ❤️</string>
-    <string name="support_cta">Je soutiens Lock</string>
     <string name="label_info">Info</string>
 
     <!-- Navigation -->
@@ -588,10 +585,18 @@
     <string name="profile_perm_required_cta">Activer l\'accessibilité</string>
     <string name="home_status_locked_no_escape">SANS\nÉCHAPPATOIRE</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Vous aimez Lock ?</string>
-    <string name="inapp_support_body">Lock est développé par une seule personne, sans pub ni tracking. Un petit soutien aide à garder l\'app gratuite et à construire les prochaines fonctionnalités.</string>
-    <string name="inapp_support_cta">Soutenir le projet</string>
-    <string name="inapp_support_later">Peut-être plus tard</string>
+    <string name="support_sheet_title">Un café pour Nathan ?</string>
+    <string name="support_sheet_body">Lock est développé par une seule personne, est gratuit et le restera.\nSi Lock vous plaît et vous aide au quotidien, votre soutien, même symbolique, aide à financer les prochaines fonctionnalités et mises à jour de l\'app.</string>
+    <string name="support_sheet_thanks">Merci</string>
+    <string name="support_sheet_cta">Je soutiens le projet</string>
+    <string name="prompt_later">Plus tard</string>
+    <string name="support_card_title">Vous voulez aider le projet ?</string>
+    <string name="support_card_body">Lock est développé par une seule personne. Votre soutien, même symbolique, aide à améliorer l\'app.</string>
+    <string name="support_card_cta">Offrir un café</string>
+    <string name="review_card_body">Un avis aide à faire connaître Lock.</string>
+    <string name="review_card_cta">Laisser un avis</string>
+    <string name="review_stop_title">Ne plus vous proposer de noter Lock ?</string>
+    <string name="review_stop_cta">Ne plus proposer</string>
     <string name="inapp_changelog_version">VERSION %s</string>
     <string name="inapp_changelog_title">Du nouveau dans Lock</string>
     <string name="inapp_changelog_cta">Découvrir</string>

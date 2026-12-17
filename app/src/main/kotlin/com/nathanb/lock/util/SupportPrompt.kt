@@ -1,7 +1,7 @@
 package com.nathanb.lock.util
 
 /**
- * Support-card cadence: first at 3 completed sessions, then every 10 (10, 20, 30…).
+ * Support request cadence: first at 3 completed sessions, then every 10 (10, 20, 30…).
  * Declining moves to the next multiple of 10 above the current count. Supporting
  * re-shows once 20 sessions later (the curious don't always come back), then the
  * every-10 rhythm resumes.

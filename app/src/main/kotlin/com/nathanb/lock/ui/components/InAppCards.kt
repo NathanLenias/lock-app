@@ -1,6 +1,5 @@
 package com.nathanb.lock.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +27,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,8 +34,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -118,71 +114,6 @@ private fun BannerPlaceholder(icon: ImageVector) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(48.dp))
-    }
-}
-
-@Composable
-fun SupportCard(
-    onSupport: () -> Unit,
-    onLater: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val colors = LockTheme.colors
-    InAppCardDialog(
-        onDismiss = onDismiss,
-        banner = {
-            Image(
-                painter = painterResource(R.drawable.support_banner),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(20.dp)),
-                contentScale = ContentScale.Crop,
-            )
-        },
-    ) {
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.inapp_support_title),
-            fontFamily = SatoshiFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            color = colors.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.inapp_support_body),
-            fontFamily = SatoshiFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
-            color = colors.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = onSupport,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.primary),
-        ) {
-            Text(
-                text = stringResource(R.string.inapp_support_cta),
-                fontFamily = SatoshiFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = Color.White,
-            )
-        }
-        TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.inapp_support_later),
-                fontFamily = SatoshiFamily,
-                fontSize = 14.sp,
-                color = colors.onSurfaceVariant,
-            )
-        }
     }
 }
 

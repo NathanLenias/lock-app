@@ -420,10 +420,6 @@
     <string name="manual_mode_nfc_nudge_cta">NFC 태그 등록</string>
     <string name="manual_mode_separator">또는</string>
 
-    <!-- Support -->
-    <string name="support_title">Lock 후원하기</string>
-    <string name="support_body" formatted="false">Lock은 한 사람이 개발하며, 100%\u00A0무료이고 앞으로도 그럴 것입니다. 앱이 마음에 들고 매일 도움이 된다면, 작은 후원이라도 새 기능 개발과 꾸준한 업데이트에 큰 힘이 됩니다.\n\n미리 감사드립니다 ❤️</string>
-    <string name="support_cta">Lock 후원하기</string>
 
     <!-- Onboarding: Common -->
     <string name="onboarding_continue">계속</string>
@@ -552,10 +548,18 @@
     <string name="profile_perm_required_cta">접근성 켜기</string>
     <string name="home_status_locked_no_escape">탈출\n불가</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Lock이 마음에 드시나요?</string>
-    <string name="inapp_support_body">Lock은 한 사람이 광고나 추적 없이 개발합니다. 작은 후원이 앱을 무료로 유지하고 다음 기능을 만드는 데 도움이 됩니다.</string>
-    <string name="inapp_support_cta">프로젝트 후원하기</string>
-    <string name="inapp_support_later">나중에</string>
+    <string name="support_sheet_title">Nathan에게 커피 한 잔 어떠세요?</string>
+    <string name="support_sheet_body">Lock은 한 사람이 개발하며, 무료이고 앞으로도 무료입니다.\nLock이 마음에 들고 매일 도움이 된다면, 작은 후원이라도 다음 기능과 업데이트를 만드는 데 큰 힘이 됩니다.</string>
+    <string name="support_sheet_thanks">감사합니다</string>
+    <string name="support_sheet_cta">프로젝트 후원하기</string>
+    <string name="prompt_later">나중에</string>
+    <string name="support_card_title">프로젝트를 도와주시겠어요?</string>
+    <string name="support_card_body">Lock은 한 사람이 개발합니다. 작은 후원이라도 앱을 개선하는 데 도움이 됩니다.</string>
+    <string name="support_card_cta">커피 한 잔 후원</string>
+    <string name="review_card_body">리뷰는 Lock을 알리는 데 도움이 됩니다.</string>
+    <string name="review_card_cta">리뷰 남기기</string>
+    <string name="review_stop_title">Lock 평가 요청을 그만 받으시겠어요?</string>
+    <string name="review_stop_cta">그만 받기</string>
     <string name="inapp_changelog_version">버전 %s</string>
     <string name="inapp_changelog_title">Lock의 새로운 기능</string>
     <string name="inapp_changelog_cta">살펴보기</string>

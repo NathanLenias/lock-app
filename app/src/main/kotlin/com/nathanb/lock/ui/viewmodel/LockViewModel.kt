@@ -57,7 +57,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import com.nathanb.lock.util.SupportPrompt
+import com.nathanb.lock.util.InAppPrompt
+import com.nathanb.lock.util.PromptKind
 
 data class InstalledApp(
     val packageName: String,
@@ -658,45 +659,49 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // --- In-app prompts (support reminder + changelog) ---
-    // Initial values are chosen so the prompts DON'T show during the DataStore load window
-    // (avoids a one-frame flash): "done" for support, "up-to-date" for the changelog.
-    val supportNextThreshold: StateFlow<Int> = repository.supportNextThreshold
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Int.MAX_VALUE)
+    // Initial values are chosen so nothing shows during the DataStore load window (avoids a
+    // one-frame flash): no request, and "up-to-date" for the changelog.
+    val inAppPrompt: StateFlow<InAppPrompt?> = repository.inAppPrompt
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     val lastSeenVersionCode: StateFlow<Int> = repository.lastSeenVersionCode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), com.nathanb.lock.BuildConfig.VERSION_CODE)
 
-    /** "Maybe later" / closed: next milestone is the next multiple of 10 sessions. */
-    fun declineSupportPrompt() {
-        _inAppCardShownThisLaunch.value = true
-        viewModelScope.launch {
-            repository.setSupportNextThreshold(
-                SupportPrompt.nextAfterDecline(completedSessionCount.value),
-            )
-        }
+    fun markPromptShown(kind: PromptKind) {
+        viewModelScope.launch { repository.markPromptShown(kind) }
     }
 
-    /** "Support" tapped: ask again 20 sessions later, then back to the every-10 rhythm. */
-    fun completeSupportPrompt() {
-        _inAppCardShownThisLaunch.value = true
-        viewModelScope.launch {
-            repository.setSupportNextThreshold(
-                SupportPrompt.nextAfterSupport(completedSessionCount.value),
-            )
-        }
+    fun declineSupport() {
+        viewModelScope.launch { repository.declineSupport() }
+    }
+
+    /** The support page was opened, from a request or from the Support button. */
+    fun recordSupportGiven() {
+        viewModelScope.launch { repository.recordSupportGiven() }
+    }
+
+    fun swipeReview() {
+        viewModelScope.launch { repository.swipeReview() }
+    }
+
+    fun keepReview() {
+        viewModelScope.launch { repository.keepReview() }
+    }
+
+    /** Store page opened (from the card or the settings), or no more requests wanted. */
+    fun endReview() {
+        viewModelScope.launch { repository.endReview() }
     }
 
     fun markVersionSeen(versionCode: Int) {
-        _inAppCardShownThisLaunch.value = true
+        _changelogShownThisLaunch.value = true
         viewModelScope.launch { repository.setLastSeenVersionCode(versionCode) }
     }
 
-    // At most one in-app card per app launch: prevents the support reminder from popping
-    // right after the changelog card is dismissed (the two look nearly identical).
-    // Set when a card is DISMISSED (not when it composes — that would falsify the card's
-    // own display condition and make it self-dismiss), and only gates the NEXT card.
-    private val _inAppCardShownThisLaunch = MutableStateFlow(false)
-    val inAppCardShownThisLaunch: StateFlow<Boolean> = _inAppCardShownThisLaunch.asStateFlow()
+    // One thing at a time: no support or review request in the launch that showed the
+    // changelog. Set when that card is dismissed.
+    private val _changelogShownThisLaunch = MutableStateFlow(false)
+    val changelogShownThisLaunch: StateFlow<Boolean> = _changelogShownThisLaunch.asStateFlow()
 
     fun enableNfcPairing() {
         clearPairingWriteResult()

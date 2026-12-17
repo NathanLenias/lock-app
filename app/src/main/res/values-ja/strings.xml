@@ -420,10 +420,6 @@
     <string name="manual_mode_nfc_nudge_cta">NFC タグを登録</string>
     <string name="manual_mode_separator">または</string>
 
-    <!-- Support -->
-    <string name="support_title">Lock を応援する</string>
-    <string name="support_body" formatted="false">Lock は 1 人で開発しており、100% 無料で、今後も無料のままです。このアプリを気に入って毎日お使いいただいているなら、ささやかな応援でも、今後の機能開発とアプリの更新の支えになります。\n\nよろしくお願いします ❤️</string>
-    <string name="support_cta">応援する</string>
 
     <!-- Onboarding: Common -->
     <string name="onboarding_continue">続行</string>
@@ -552,10 +548,18 @@
     <string name="profile_perm_required_cta">ユーザー補助を有効にする</string>
     <string name="home_status_locked_no_escape">解除\n不可</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Lock を気に入っていただけましたか？</string>
-    <string name="inapp_support_body">Lock は 1 人で開発しており、広告もトラッキングもありません。ささやかな応援が、アプリを無料に保ち、次の機能を作る力になります。</string>
-    <string name="inapp_support_cta">プロジェクトを応援</string>
-    <string name="inapp_support_later">後で</string>
+    <string name="support_sheet_title">Nathan にコーヒーを 1 杯？</string>
+    <string name="support_sheet_body">Lock は 1 人で開発しており、無料で、今後も無料のままです。\nLock を気に入って毎日お使いいただいているなら、ささやかな応援でも、今後の機能とアップデートの支えになります。</string>
+    <string name="support_sheet_thanks">ありがとうございます</string>
+    <string name="support_sheet_cta">プロジェクトを応援</string>
+    <string name="prompt_later">後で</string>
+    <string name="support_card_title">プロジェクトを応援しませんか？</string>
+    <string name="support_card_body">Lock は 1 人で開発しています。ささやかな応援でも、アプリの改善につながります。</string>
+    <string name="support_card_cta">コーヒーをおごる</string>
+    <string name="review_card_body">レビューは Lock を知ってもらう助けになります。</string>
+    <string name="review_card_cta">レビューを書く</string>
+    <string name="review_stop_title">Lock の評価のお願いを今後表示しませんか？</string>
+    <string name="review_stop_cta">今後表示しない</string>
     <string name="inapp_changelog_version">バージョン %s</string>
     <string name="inapp_changelog_title">Lock の新機能</string>
     <string name="inapp_changelog_cta">見てみる</string>

@@ -1,7 +1,8 @@
 package com.nathanb.lock.ui.screens
 
-import com.nathanb.lock.ui.components.SupportBottomSheet
-import com.nathanb.lock.ui.components.SupportCard
+import com.nathanb.lock.ui.components.PromptActions
+import com.nathanb.lock.ui.components.PromptCard
+import com.nathanb.lock.ui.components.SupportSheet
 import com.nathanb.lock.ui.components.ChangelogCard
 import com.nathanb.lock.ui.components.FitLinesText
 import com.nathanb.lock.ui.components.openSupportPage
@@ -92,6 +93,18 @@ import com.nathanb.lock.ui.viewmodel.LockViewModel
 import com.nathanb.lock.util.Constants
 import com.nathanb.lock.util.PermissionHelper
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import com.nathanb.lock.util.InAppPrompt
+import com.nathanb.lock.util.RateHelper
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
@@ -131,8 +144,6 @@ fun HomeScreen(
     }
     val nfcTags by viewModel.nfcTags.collectAsStateWithLifecycle()
     val hasNfcTags = nfcTags.isNotEmpty()
-    val completedSessionCount by viewModel.completedSessionCount.collectAsStateWithLifecycle()
-    val supportNextThreshold by viewModel.supportNextThreshold.collectAsStateWithLifecycle()
     val lastSeenVersionCode by viewModel.lastSeenVersionCode.collectAsStateWithLifecycle()
     val pendingUid by viewModel.pendingPairingUid.collectAsStateWithLifecycle()
     val pairingWriteResult by viewModel.pairingWriteResult.collectAsStateWithLifecycle()
@@ -235,7 +246,9 @@ fun HomeScreen(
     ) {
         // Short screens: the bottom-anchored actions would overlap the centered content,
         // so below this height they join the column flow instead of floating over it.
-        val isCompactHeight = maxHeight < 760.dp
+        // Same thing when a support or review card leaves too little room (large fonts).
+        var promptOverflows by remember(maxWidth, maxHeight) { mutableStateOf(false) }
+        val isCompactHeight = maxHeight < 760.dp || promptOverflows
         val isLandscape = maxWidth > maxHeight
 
         // Support pill (top-right), hidden during an active lock to keep the focus screen clean.
@@ -252,21 +265,12 @@ fun HomeScreen(
             )
         }
 
-        if (showSupportSheet) {
-            SupportBottomSheet(onDismiss = { showSupportSheet = false })
-        }
-
-        // --- In-app cards (support reminder + changelog) — never during an active block,
-        // and at most one card per app launch ---
-        val inAppCardShown by viewModel.inAppCardShownThisLaunch.collectAsStateWithLifecycle()
+        // --- In-app cards (changelog, support and review requests), never during a block ---
         val notLocked = !lockState.isLocked && !visualLocked
         // Only users who last saw a version older than the card's content get it; a bug-fix
         // release must not re-show the same card to everyone.
         val changelogPending = notLocked &&
             lastSeenVersionCode < Constants.CHANGELOG_SINCE_VERSION_CODE
-        val supportPending = notLocked && !changelogPending && !inAppCardShown &&
-            completedSessionCount >= supportNextThreshold
-
         if (changelogPending) {
             val showFeatures = lastSeenVersionCode < Constants.CHANGELOG_FEATURES_SINCE_VERSION_CODE
             ChangelogCard(
@@ -279,15 +283,69 @@ fun HomeScreen(
                 },
                 onDismiss = { viewModel.markVersionSeen(com.nathanb.lock.BuildConfig.VERSION_CODE) },
             )
-        } else if (supportPending) {
-            SupportCard(
-                onSupport = {
-                    viewModel.completeSupportPrompt()
-                    openSupportPage(context)
-                },
-                onLater = { viewModel.declineSupportPrompt() },
-                onDismiss = { viewModel.declineSupportPrompt() },
+        }
+
+        val prompt = rememberVisiblePrompt(
+            viewModel = viewModel,
+            // An unfinished setup comes first, and a pause is part of a block.
+            allowed = notLocked && !changelogPending && !isEmergencyActive && !schedulePauseActive &&
+                schedulePausedUntil <= System.currentTimeMillis() && (isManualMode || setupStatus.isComplete),
+        )
+        val supportProject: () -> Unit = {
+            showSupportSheet = false
+            viewModel.recordSupportGiven()
+            openSupportPage(context)
+        }
+        if (showSupportSheet) {
+            SupportSheet(onSupport = supportProject, onDismiss = { showSupportSheet = false })
+        } else if (prompt == InAppPrompt.SUPPORT_SHEET) {
+            SupportSheet(onSupport = supportProject, onDismiss = { viewModel.declineSupport() })
+        }
+        val promptActions = PromptActions(
+            onSupport = supportProject,
+            onSupportLater = { viewModel.declineSupport() },
+            onReview = {
+                viewModel.endReview()
+                RateHelper.openPlayStore(context)
+            },
+            onReviewSwiped = { viewModel.swipeReview() },
+            onReviewLater = { viewModel.keepReview() },
+            onReviewStop = { viewModel.endReview() },
+        )
+        val promptWidth = minOf(maxWidth - 32.dp, PROMPT_MAX_WIDTH)
+        // Tall screens: the card floats under the Support button, and the content below gives
+        // way if it would be covered. Elsewhere it is part of the page.
+        val floatsPrompt = !isCompactHeight && !isLandscape && !isManualMode
+        var promptBottom by remember { mutableIntStateOf(0) }
+        var logoTop by remember { mutableIntStateOf(0) }
+        if (floatsPrompt) {
+            PromptCard(
+                prompt = prompt,
+                actions = promptActions,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .zIndex(1f)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(top = PROMPT_TOP)
+                    .width(promptWidth)
+                    .onGloballyPositioned {
+                        promptBottom = if (it.size.height == 0) 0 else it.boundsInParent().bottom.roundToInt()
+                    },
             )
+        }
+        val density = LocalDensity.current
+        val neededShift = if (floatsPrompt && promptBottom > 0 && prompt != null) {
+            with(density) { promptBottom + 16.dp.roundToPx() - logoTop - LOGO_INSET.roundToPx() }.coerceAtLeast(0)
+        } else {
+            0
+        }
+        LaunchedEffect(neededShift, prompt) {
+            if (prompt == null) promptOverflows = false
+            else if (neededShift > with(density) { MAX_CONTENT_SHIFT.roundToPx() }) promptOverflows = true
+        }
+        val contentShift by animateIntAsState(neededShift, label = "contentShift")
+        val inlinePrompt: @Composable (Modifier) -> Unit = { promptModifier ->
+            if (!floatsPrompt) PromptCard(prompt, promptActions, promptModifier)
         }
 
         // Bottom actions (lock / emergency unlock / grace cancel). One definition, two
@@ -394,6 +452,7 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(80.dp)) // Space for banner
+                inlinePrompt(Modifier.requiredWidth(promptWidth).padding(bottom = 16.dp))
 
                 AnimatedTriangleLogo(
                     isLocked = isLocked,
@@ -587,6 +646,7 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
+                        inlinePrompt(Modifier.width(PROMPT_LANDSCAPE_WIDTH).padding(bottom = 16.dp))
                         homeStatus()
                         homeActions(Modifier, Modifier)
                     }
@@ -597,12 +657,18 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .offset { IntOffset(0, contentShift) }
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 32.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    homeLogo()
+                    inlinePrompt(
+                        Modifier
+                            .requiredWidth(promptWidth)
+                            .then(if (prompt != null) Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(top = 44.dp) else Modifier),
+                    )
+                    Box(Modifier.onGloballyPositioned { logoTop = it.positionInParent().y.roundToInt() }) { homeLogo() }
                     Spacer(Modifier.height(32.dp))
                     homeStatus()
                     inlineActions()
@@ -647,6 +713,36 @@ fun HomeScreen(
             onDismiss = { showManualUnlockDialog = false },
         )
     }
+}
+
+private val PROMPT_TOP = 60.dp
+private val PROMPT_MAX_WIDTH = 480.dp
+private val PROMPT_LANDSCAPE_WIDTH = 320.dp
+
+/** Beyond this, the content pushed down would reach the lock button. */
+private val MAX_CONTENT_SHIFT = 24.dp
+
+/** Empty margin around the circle inside the logo's box. */
+private val LOGO_INSET = 35.dp
+
+/** Lets the home screen settle (unlock animation, stored state) before asking for anything. */
+private const val PROMPT_DELAY_MS = 600L
+
+/** The request to display now, recorded as shown once it is. */
+@Composable
+private fun rememberVisiblePrompt(viewModel: LockViewModel, allowed: Boolean): InAppPrompt? {
+    val due by viewModel.inAppPrompt.collectAsStateWithLifecycle()
+    val changelogShown by viewModel.changelogShownThisLaunch.collectAsStateWithLifecycle()
+    var settled by remember { mutableStateOf(false) }
+    LaunchedEffect(allowed) {
+        if (allowed) delay(PROMPT_DELAY_MS)
+        settled = allowed
+    }
+    val visible = due.takeIf { allowed && settled && !changelogShown }
+    LaunchedEffect(visible) {
+        visible?.let { viewModel.markPromptShown(it.kind) }
+    }
+    return visible
 }
 
 @Composable

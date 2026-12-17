@@ -435,10 +435,6 @@
     <string name="manual_mode_nfc_nudge_cta">Pair an NFC tag</string>
     <string name="manual_mode_separator">or</string>
 
-    <!-- Support -->
-    <string name="support_title">Support Lock</string>
-    <string name="support_body" formatted="false">Lock is developed by one person, is 100\u00A0% free and will stay that way. If you enjoy the app and it helps you daily, your support, even symbolic, helps fund future features and keep the app up to date.\n\nThank you in advance ❤️</string>
-    <string name="support_cta">I support Lock</string>
 
     <!-- Onboarding: Common -->
     <string name="onboarding_continue">Continue</string>
@@ -571,10 +567,18 @@
     <string name="profile_perm_required_cta">Enable accessibility</string>
     <string name="home_status_locked_no_escape">NO\nESCAPE</string>
     <!-- In-app cards -->
-    <string name="inapp_support_title">Do you like Lock?</string>
-    <string name="inapp_support_body">Lock is developed by one person, with no ads or tracking. A little support helps keep the app free and build the next features.</string>
-    <string name="inapp_support_cta">Support the project</string>
-    <string name="inapp_support_later">Maybe later</string>
+    <string name="support_sheet_title">A coffee for Nathan?</string>
+    <string name="support_sheet_body">Lock is built by one person. It is free and will stay free.\nIf you like Lock and it helps you every day, your support, even a small one, helps fund the next features and updates.</string>
+    <string name="support_sheet_thanks">Thank you</string>
+    <string name="support_sheet_cta">Support the project</string>
+    <string name="prompt_later">Later</string>
+    <string name="support_card_title">Want to help the project?</string>
+    <string name="support_card_body">Lock is built by one person. Your support, even a small one, helps improve the app.</string>
+    <string name="support_card_cta">Buy a coffee</string>
+    <string name="review_card_body">A review helps people discover Lock.</string>
+    <string name="review_card_cta">Leave a review</string>
+    <string name="review_stop_title">Stop asking you to rate Lock?</string>
+    <string name="review_stop_cta">Stop asking</string>
     <string name="inapp_changelog_version">VERSION %s</string>
     <string name="inapp_changelog_title">What\'s new in Lock</string>
     <string name="inapp_changelog_cta">Discover</string>

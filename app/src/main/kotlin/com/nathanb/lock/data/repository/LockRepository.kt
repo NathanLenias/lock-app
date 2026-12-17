@@ -37,6 +37,10 @@ import com.nathanb.lock.schedule.ScheduleWindowCalculator
 import java.time.ZonedDateTime
 import com.nathanb.lock.ui.theme.ThemeMode
 import com.nathanb.lock.util.Constants
+import com.nathanb.lock.util.InAppPrompt
+import com.nathanb.lock.util.InAppPrompts
+import com.nathanb.lock.util.PromptKind
+import com.nathanb.lock.util.PromptState
 import com.nathanb.lock.util.SupportPrompt
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -92,6 +96,14 @@ class LockRepository(
         // In-app prompts
         val SUPPORT_PROMPT_STAGE = intPreferencesKey("support_prompt_stage")
         val SUPPORT_NEXT_THRESHOLD = intPreferencesKey("support_next_threshold")
+        val REVIEW_NEXT_THRESHOLD = intPreferencesKey("review_next_threshold")
+        val REVIEW_SWIPES = intPreferencesKey("review_swipes")
+        val PROMPT_LAST_KIND = stringPreferencesKey("prompt_last_kind")
+        val PROMPT_LAST_AT = longPreferencesKey("prompt_last_at")
+        val PROMPT_LAST_COUNT = intPreferencesKey("prompt_last_count")
+        val PROMPT_IS_OPEN = booleanPreferencesKey("prompt_is_open")
+        /** The current session, or the last one, used an emergency unlock. */
+        val EMERGENCY_USED = booleanPreferencesKey("emergency_used")
         val LAST_SEEN_VERSION = intPreferencesKey("last_seen_version_code")
         val IS_NO_ESCAPE = booleanPreferencesKey("is_no_escape")
         // Schedules (recurring auto-lock windows)
@@ -299,6 +311,7 @@ class LockRepository(
         )
         dataStore.edit { prefs ->
             prefs[Keys.IS_LOCKED] = true
+            prefs[Keys.EMERGENCY_USED] = false
             prefs[Keys.SESSION_START_TIME] = now
             prefs[Keys.ACTIVE_PROFILE_ID] = profileId
             prefs[Keys.ACTIVE_SESSION_ID] = sessionId
@@ -485,6 +498,7 @@ class LockRepository(
         )
         dataStore.edit { prefs ->
             prefs[Keys.IS_LOCKED] = true
+            prefs[Keys.EMERGENCY_USED] = false
             prefs[Keys.SESSION_START_TIME] = now
             prefs[Keys.ACTIVE_PROFILE_ID] = profileId
             prefs[Keys.ACTIVE_SESSION_ID] = sessionId
@@ -539,6 +553,7 @@ class LockRepository(
         if (state.emergencyUnlocksRemaining > 0) {
             dataStore.edit { prefs ->
                 prefs[Keys.EMERGENCY_UNLOCKS] = state.emergencyUnlocksRemaining - 1
+                prefs[Keys.EMERGENCY_USED] = true
             }
         }
     }
@@ -601,19 +616,53 @@ class LockRepository(
         }
     }
 
-    /** 0 = never shown; 1..4 = milestones already declined (3, 10, 20, 30 sessions); 5 = done/never. */
-    /**
-     * Session-count milestone at which the next support card shows. The cadence lives in
-     * [SupportPrompt]; pre-1.3.0 installs stored a stage index, migrated on read.
-     */
-    val supportNextThreshold: Flow<Int> = dataStore.data.map { prefs ->
-        prefs[Keys.SUPPORT_NEXT_THRESHOLD]
-            ?: SupportPrompt.fromLegacyStage(prefs[Keys.SUPPORT_PROMPT_STAGE])
+    private val promptSessionCount: Flow<Int> = sessionDao.getCompletedCountExcept(EndReason.CANCELLED.value)
+
+    /** Support or review request due on the home screen, if any. The rules live in [InAppPrompts]. */
+    val inAppPrompt: Flow<InAppPrompt?> =
+        combine(dataStore.data.map { it.toPromptState() }, promptSessionCount) { state, sessions ->
+            InAppPrompts.current(state, sessions, nowMillis())
+        }.distinctUntilChanged()
+
+    suspend fun markPromptShown(kind: PromptKind) =
+        updatePrompts { state, sessions, now -> InAppPrompts.shown(state, kind, sessions, now) }
+
+    suspend fun declineSupport() = updatePrompts(InAppPrompts::supportDeclined)
+
+    suspend fun recordSupportGiven() = updatePrompts(InAppPrompts::supportGiven)
+
+    suspend fun swipeReview() = updatePrompts { state, _, now -> InAppPrompts.reviewSwiped(state, now) }
+
+    suspend fun keepReview() = updatePrompts { state, _, now -> InAppPrompts.reviewKept(state, now) }
+
+    suspend fun endReview() = updatePrompts { state, _, now -> InAppPrompts.reviewEnded(state, now) }
+
+    private suspend fun updatePrompts(transform: (PromptState, Int, Long) -> PromptState) {
+        val sessions = promptSessionCount.first()
+        dataStore.edit { prefs ->
+            val state = transform(prefs.toPromptState(), sessions, nowMillis())
+            prefs[Keys.SUPPORT_NEXT_THRESHOLD] = state.supportThreshold
+            prefs[Keys.REVIEW_NEXT_THRESHOLD] = state.reviewThreshold
+            prefs[Keys.REVIEW_SWIPES] = state.reviewSwipes
+            state.lastKind?.let { prefs[Keys.PROMPT_LAST_KIND] = it.name }
+            prefs[Keys.PROMPT_LAST_AT] = state.lastAtMs
+            prefs[Keys.PROMPT_LAST_COUNT] = state.lastCount
+            prefs[Keys.PROMPT_IS_OPEN] = state.isOpen
+        }
     }
 
-    suspend fun setSupportNextThreshold(threshold: Int) {
-        dataStore.edit { it[Keys.SUPPORT_NEXT_THRESHOLD] = threshold }
-    }
+    private fun Preferences.toPromptState() = PromptState(
+        // Pre-1.3.0 installs stored a stage index, migrated on read.
+        supportThreshold = this[Keys.SUPPORT_NEXT_THRESHOLD]
+            ?: SupportPrompt.fromLegacyStage(this[Keys.SUPPORT_PROMPT_STAGE]),
+        reviewThreshold = this[Keys.REVIEW_NEXT_THRESHOLD] ?: InAppPrompts.FIRST_REVIEW,
+        reviewSwipes = this[Keys.REVIEW_SWIPES] ?: 0,
+        lastKind = this[Keys.PROMPT_LAST_KIND]?.let { name -> PromptKind.entries.find { it.name == name } },
+        lastAtMs = this[Keys.PROMPT_LAST_AT] ?: 0L,
+        lastCount = this[Keys.PROMPT_LAST_COUNT] ?: 0,
+        isOpen = this[Keys.PROMPT_IS_OPEN] ?: false,
+        afterEmergency = this[Keys.EMERGENCY_USED] ?: false,
+    )
 
     val lastSeenVersionCode: Flow<Int> = dataStore.data.map { it[Keys.LAST_SEEN_VERSION] ?: 0 }
         .distinctUntilChanged()

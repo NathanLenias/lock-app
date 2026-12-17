@@ -53,14 +53,12 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nathanb.lock.R
+import com.nathanb.lock.ui.theme.IllustrationBackground
+import com.nathanb.lock.ui.theme.IllustrationGreen
 import com.nathanb.lock.ui.theme.LightLockColors
 import com.nathanb.lock.ui.theme.LocalIsDark
 import com.nathanb.lock.ui.theme.LocalLockColors
 import com.nathanb.lock.ui.theme.LockTheme
-
-/** The illustrations are drawn for this background: same in the light and dark themes. */
-private val SceneBackground = Color(0xFFDDEFE3)
-private val SceneGreen = Color(0xFF1B7A43)
 
 /** A two-line title and a four-line text: titles start at the same height on the three pages. */
 private val STEP_TEXT_MIN_HEIGHT = 170.dp
@@ -99,7 +97,7 @@ internal fun MomentStepPage(motion: PageMotion, onNext: () -> Unit) {
                 icon = Icons.Outlined.Timer,
                 text = stringResource(R.string.onboarding_moment_bubble),
                 background = Color.White,
-                iconTint = SceneGreen,
+                iconTint = IllustrationGreen,
                 textColor = LockTheme.colors.onSurface,
                 modifier = Modifier.startAtFraction(0.72f).popIn(motion.isInPlace),
             )
@@ -147,7 +145,7 @@ private fun IllustratedPage(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(SceneBackground)
+                .background(IllustrationBackground)
                 .statusBarsPadding(),
         ) {
             if (maxWidth > maxHeight) {
@@ -310,7 +308,7 @@ private fun FootstepsToTag(walking: Boolean, modifier: Modifier = Modifier) {
         val unit = size.width / STEPS_IMAGE_WIDTH
         FOOTSTEPS.forEachIndexed { index, (position, width) ->
             drawOval(
-                color = SceneGreen,
+                color = IllustrationGreen,
                 alpha = (walked - index).coerceIn(0f, 1f),
                 topLeft = position * unit,
                 size = Size(width, width * FOOTSTEP_FLATTENING) * unit,

@@ -3,6 +3,7 @@ package com.nathanb.lock.data.repository
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import app.cash.turbine.turbineScope
 import com.nathanb.lock.data.model.AppListMode
 import com.nathanb.lock.data.model.EndReason
@@ -12,6 +13,8 @@ import com.nathanb.lock.fake.FakeProfileDao
 import com.nathanb.lock.fake.FakeScheduleDao
 import com.nathanb.lock.fake.FakeScheduleProfileDao
 import com.nathanb.lock.fake.FakeSessionDao
+import com.nathanb.lock.util.InAppPrompt
+import com.nathanb.lock.util.PromptKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -926,5 +929,47 @@ class LockRepositoryTest {
 
         repository.setThemeMode(com.nathanb.lock.ui.theme.ThemeMode.LIGHT)
         assertEquals(com.nathanb.lock.ui.theme.ThemeMode.LIGHT, repository.themeMode.first())
+    }
+
+    // --- Support and review requests ---
+
+    private suspend fun runSessions(count: Int, reason: EndReason) {
+        val profileId = profileDao.insert(
+            com.nathanb.lock.data.model.Profile(name = "Test", blockedPackages = listOf("com.test"))
+        )
+        repeat(count) {
+            repository.startLockSession(profileId)
+            repository.endLockSession(reason.value)
+        }
+    }
+
+    @Test
+    fun `cancelled sessions do not count towards the first request`() = testScope.runTest {
+        runSessions(5, EndReason.CANCELLED)
+        assertNull(repository.inAppPrompt.first())
+        runSessions(3, EndReason.NFC)
+        assertEquals(InAppPrompt.SUPPORT_SHEET, repository.inAppPrompt.first())
+    }
+
+    @Test
+    fun `an answered request is stored`() = testScope.runTest {
+        runSessions(3, EndReason.NFC)
+        repository.markPromptShown(PromptKind.SUPPORT)
+        assertEquals(InAppPrompt.SUPPORT_SHEET, repository.inAppPrompt.first())
+        repository.declineSupport()
+        assertNull(repository.inAppPrompt.first())
+        assertEquals(10, testDataStore.data.first()[intPreferencesKey("support_next_threshold")])
+    }
+
+    @Test
+    fun `no request after an emergency unlock, until the next session`() = testScope.runTest {
+        runSessions(2, EndReason.NFC)
+        val profileId = profileDao.getAllOnce().first().id
+        repository.startLockSession(profileId)
+        repository.useEmergencyUnlock()
+        repository.endLockSession(EndReason.NFC.value)
+        assertNull(repository.inAppPrompt.first())
+        runSessions(1, EndReason.NFC)
+        assertEquals(InAppPrompt.SUPPORT_SHEET, repository.inAppPrompt.first())
     }
 }

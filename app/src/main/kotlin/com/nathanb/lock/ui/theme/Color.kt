@@ -66,3 +66,7 @@ val LightLockColors = LockColors(
     warningContainer = Color(0xFFFDF0E1), // warm light orange
     onWarning = Color(0xFFFFFFFF),
 )
+
+/** The illustrations are drawn for this background: same in the light and dark themes. */
+val IllustrationBackground = Color(0xFFDDEFE3)
+val IllustrationGreen = Color(0xFF1B7A43)

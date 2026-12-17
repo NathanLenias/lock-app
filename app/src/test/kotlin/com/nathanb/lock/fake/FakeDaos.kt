@@ -73,6 +73,9 @@ class FakeSessionDao : SessionDao {
 
     override fun getCompletedCount(): Flow<Int> = sessions.map { list -> list.count { it.endTime != null } }
 
+    override fun getCompletedCountExcept(reason: String): Flow<Int> =
+        sessions.map { list -> list.count { it.endTime != null && it.endReason != reason } }
+
     override fun getTotalBlockedMs(): Flow<Long> = sessions.map { list ->
         list.filter { it.endTime != null }.sumOf { (it.endTime!! - it.startTime) }
     }
