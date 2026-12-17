@@ -760,4 +760,105 @@
     <string name="notif_hold_access_title">Zugriff auf Benachrichtigungen erlauben</string>
     <string name="notif_hold_access_body">Lock braucht ihn, um Benachrichtigungen zurückzuhalten. Alles bleibt auf Ihrem Telefon.</string>
     <string name="notif_hold_access_later">Nicht jetzt</string>
+
+    <!-- Update history -->
+    <string name="settings_history">Update-Verlauf</string>
+    <string name="history_installed">Installiert</string>
+    <string name="history_new">Neu</string>
+    <string name="history_fixes">Korrekturen</string>
+    <string-array name="release_1_5_0_new">
+        <item>Ein Garten in einem eigenen Tab: Eine Stunde Sitzung bringt einen Tropfen, um Tulpen, Blumen, Büsche und Bäume zu pflanzen und wachsen zu lassen.</item>
+        <item>Mit einer Sicherung zieht der Garten auf ein neues Telefon um.</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>Kleine NFC-Tags und MIFARE-Classic-Karten lassen sich auf Anhieb verknüpfen.</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>Der Sperrbildschirm von Lock zeigt, wie oft Sie während der Sitzung versucht haben, eine App oder Website zu öffnen.</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Websites werden in Firefox wieder blockiert.</item>
+        <item>Eine aus der App-Übersicht erneut geöffnete App wird jetzt immer blockiert.</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>Wenn eine Notentsperrung endet, schließt sich die angezeigte blockierte App sofort.</item>
+        <item>Die Blockieranzeige erscheint nicht mehr versehentlich auf dem Start- oder Sperrbildschirm.</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>Legen Sie Ihre eigene maximale Sitzungsdauer fest, von 1 bis 24 Stunden.</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>Eine angeheftete App kann die Blockierung nicht mehr umgehen.</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>Blockieren Sie auch Websites in Ihrem Browser, mit einer Liste pro Profil.</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock ist auf Türkisch, Koreanisch und Japanisch verfügbar.</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>Die Datumsangaben in der Statistik folgen der Sprache der App.</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Die Android-Einstellungen lassen sich wie jede andere App blockieren.</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>Das Drehen des Telefons während einer Sitzung entsperrt Ihre Apps nicht mehr.</item>
+        <item>Die Schaltfläche „Unterstützen“ auf der Startseite reagiert wieder.</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Die Blockierung lässt sich nicht mehr über die Liste der aktiven Apps von Android beenden.</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>Ganztägige Zeitpläne und ein Tag-Scan, der die Blockierung pausieren kann, statt sie zu beenden.</item>
+        <item>Unaufhebbare Sitzungen: Dauer frei wählen und auf Wunsch bis zum nächsten Scan blockiert bleiben.</item>
+        <item>Ansicht im Querformat.</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>Sitzungen enden pünktlich, auch wenn das Telefon im Ruhezustand ist.</item>
+        <item>Auf kleinen Bildschirmen wird nichts mehr abgeschnitten.</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>Ein Tag-Scan wird nicht mehr doppelt gezählt.</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>Auf Samsung-Telefonen aktiviert das Blockieren einer App nicht mehr den Einhandmodus.</item>
+        <item>Die Blockieranzeige erscheint nach dem Schließen nicht erneut.</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Kompatibel mit Android 16.</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>Blockierte Apps werden zuverlässiger geschlossen.</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>Apps lassen sich später auswählen, wenn dieser Schritt bei der Einrichtung übersprungen wurde.</item>
+        <item>Die Startseite meldet, wenn das Beschreiben eines Tags fehlschlägt.</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>Die Einrichtung funktioniert auch mit großer Schrift.</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>Zeitpläne: Die Blockierung startet und endet von selbst, an den Tagen und Uhrzeiten Ihrer Wahl.</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>Wird das Verknüpfen eines Tags unterbrochen, weist Lock darauf hin und Sie können es erneut versuchen.</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>Lock weist beim Start eines Profils darauf hin, wenn die Blockierung noch nicht erlaubt ist.</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>Unaufhebbare Sitzungen enden, sobald der Timer null erreicht.</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>Mehrere Profile, jedes mit eigenen Apps und eigenem Tag.</item>
+        <item>Unaufhebbare Sitzungen: ein Timer, und kein Entsperren vor dem Ende.</item>
+        <item>Lock ist auf Deutsch verfügbar.</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>Erste Version: NFC-Tag scannen, um Apps zu blockieren, erneut scannen, um sie wieder freizugeben.</item>
+        <item>Notentsperrungen und ein manueller Modus, um Lock ohne Tag auszuprobieren.</item>
+        <item>Statistik, helles und dunkles Design und Sicherung Ihrer Daten.</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>

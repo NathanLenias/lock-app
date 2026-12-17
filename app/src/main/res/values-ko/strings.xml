@@ -734,4 +734,105 @@
     <string name="notif_hold_access_title">알림 액세스 허용</string>
     <string name="notif_hold_access_body">알림을 보류하려면 필요합니다. 모든 정보는 휴대전화에만 남습니다.</string>
     <string name="notif_hold_access_later">나중에</string>
+
+    <!-- Update history -->
+    <string name="settings_history">업데이트 기록</string>
+    <string name="history_installed">설치됨</string>
+    <string name="history_new">새로운 기능</string>
+    <string name="history_fixes">수정 사항</string>
+    <string-array name="release_1_5_0_new">
+        <item>별도 탭에 생긴 정원: 세션 한 시간마다 물방울 하나를 얻어 튤립, 꽃, 덤불, 나무를 심고 키울 수 있습니다.</item>
+        <item>백업을 사용하면 새 휴대전화로 정원을 옮길 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>용량이 작은 NFC 태그와 MIFARE Classic 카드가 한 번에 연결됩니다.</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>차단 화면에 세션 중 앱이나 웹사이트를 열려고 시도한 횟수가 표시됩니다.</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Firefox에서 웹사이트가 다시 차단됩니다.</item>
+        <item>앱 서랍에서 다시 연 앱도 이제 항상 차단됩니다.</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>긴급 잠금 해제가 끝나면 화면에 열려 있던 차단된 앱이 바로 닫힙니다.</item>
+        <item>차단 화면이 홈 화면이나 잠금 화면에 잘못 나타나지 않습니다.</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>최대 세션 시간을 1~24시간 사이로 직접 설정할 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>화면에 고정된 앱이 더 이상 차단을 우회할 수 없습니다.</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>브라우저에서 웹사이트도 차단할 수 있으며, 프로필마다 목록을 둘 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock을 튀르키예어, 한국어, 일본어로 사용할 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>통계의 날짜가 앱 언어에 맞게 표시됩니다.</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Android 설정도 다른 앱처럼 차단할 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>세션 중 휴대전화를 회전해도 앱 차단이 풀리지 않습니다.</item>
+        <item>홈 화면의 후원 버튼이 다시 작동합니다.</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Android의 활성 앱 목록에서 더 이상 차단을 중지할 수 없습니다.</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>하루 종일 적용되는 일정, 그리고 태그를 스캔하면 차단을 끝내는 대신 일시중지하는 옵션이 생겼습니다.</item>
+        <item>탈출 불가 세션: 시간을 직접 정하고, 원하면 다음 스캔까지 차단을 유지할 수 있습니다.</item>
+        <item>가로 화면을 지원합니다.</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>휴대전화가 절전 상태여도 세션이 제시간에 끝납니다.</item>
+        <item>작은 화면에서 내용이 잘리지 않습니다.</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>태그를 한 번 스캔했을 때 두 번으로 처리되지 않습니다.</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>삼성 휴대전화에서 앱을 차단할 때 한 손 조작 모드가 켜지지 않습니다.</item>
+        <item>차단 화면을 닫은 뒤 다시 나타나지 않습니다.</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Android 16을 지원합니다.</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>차단된 앱이 더 안정적으로 닫힙니다.</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>설정 중 앱 선택을 건너뛰어도 나중에 선택할 수 있습니다.</item>
+        <item>태그 쓰기에 실패하면 홈 화면에서 알려 줍니다.</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>글자 크기를 크게 해도 초기 설정 화면이 제대로 표시됩니다.</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>일정: 원하는 요일과 시간에 차단이 자동으로 시작되고 끝납니다.</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>태그 연결이 중단되면 Lock이 알려 주고 다시 시도할 수 있게 합니다.</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>프로필을 시작할 때 차단 권한이 아직 없으면 Lock이 알려 줍니다.</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>타이머가 0이 되는 즉시 탈출 불가 세션이 끝납니다.</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>앱과 태그를 각각 따로 지정할 수 있는 여러 프로필을 만들 수 있습니다.</item>
+        <item>탈출 불가 세션: 타이머가 끝나기 전에는 차단을 해제할 수 없습니다.</item>
+        <item>Lock을 독일어로 사용할 수 있습니다.</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>첫 버전: NFC 태그를 스캔하면 앱이 차단되고, 다시 스캔하면 풀립니다.</item>
+        <item>긴급 잠금 해제와, 태그 없이 Lock을 써 볼 수 있는 수동 모드.</item>
+        <item>통계, 밝은 테마와 어두운 테마, 데이터 백업.</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>

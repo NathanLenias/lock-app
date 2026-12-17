@@ -734,4 +734,105 @@
     <string name="notif_hold_access_title">通知へのアクセスを許可</string>
     <string name="notif_hold_access_body">通知を保留するために必要です。データはすべてスマートフォン内に残ります。</string>
     <string name="notif_hold_access_later">今はしない</string>
+
+    <!-- Update history -->
+    <string name="settings_history">更新履歴</string>
+    <string name="history_installed">使用中</string>
+    <string name="history_new">新機能</string>
+    <string name="history_fixes">修正</string>
+    <string-array name="release_1_5_0_new">
+        <item>専用タブに庭が登場：セッション1時間につきしずくが1個もらえ、チューリップ、花、低木、木を植えて育てられます。</item>
+        <item>バックアップを使えば、新しいスマートフォンに庭を引き継げます。</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>容量の小さい NFC タグと MIFARE Classic カードを一度で関連付けられるようになりました。</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>ブロック画面に、セッション中にアプリやサイトを開こうとした回数が表示されます。</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Firefox でサイトが再びブロックされるようになりました。</item>
+        <item>アプリ一覧から開き直したアプリも、必ずブロックされるようになりました。</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>緊急解除が終わると、表示中のブロック対象アプリがすぐに閉じます。</item>
+        <item>ブロック画面がホーム画面やロック画面に誤って表示されなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>セッションの最大時間を 1〜24 時間の間で自由に設定できます。</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>画面に固定したアプリでブロックを回避できなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>ブラウザでサイトもブロックできます。リストはプロフィールごとに設定できます。</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock がトルコ語、韓国語、日本語に対応しました。</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>統計の日付がアプリの言語に合わせて表示されます。</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Android の設定も、ほかのアプリと同じようにブロックできます。</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>セッション中にスマートフォンを回転させても、ブロックが解除されなくなりました。</item>
+        <item>ホーム画面の応援ボタンが再び使えるようになりました。</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Android の「有効なアプリ」の一覧からブロックを停止できなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>終日のスケジュールと、タグのスキャンでブロックを終了せず一時停止できる設定を追加しました。</item>
+        <item>解除不可セッション：時間を自由に選べ、必要なら次のスキャンまでブロックを維持できます。</item>
+        <item>横向き表示に対応しました。</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>スマートフォンがスリープ中でも、セッションが時間どおりに終了します。</item>
+        <item>小さな画面で内容が途切れなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>タグを1回スキャンしただけで2回分と扱われることがなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>Samsung のスマートフォンで、アプリのブロック時に片手モードが起動しなくなりました。</item>
+        <item>ブロック画面が、閉じたあとに再び表示されなくなりました。</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Android 16 に対応しました。</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>ブロックしたアプリがより確実に閉じるようになりました。</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>初期設定でアプリの選択をスキップしても、あとから選べるようになりました。</item>
+        <item>タグへの書き込みに失敗すると、ホーム画面でお知らせします。</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>文字サイズを大きくしていても、初期設定が正しく表示されます。</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>スケジュール：選んだ曜日と時刻に、ブロックが自動で始まり、自動で終わります。</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>タグの関連付けが中断されたときは、お知らせが表示され、やり直せます。</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>プロフィールの開始時に、ブロックの許可がまだない場合はお知らせします。</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>解除不可セッションが、タイマーが 0 になった時点で終了します。</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>アプリとタグを個別に設定できるプロフィールを、複数作れるようになりました。</item>
+        <item>解除不可セッション：タイマーが終わるまで、ブロックを解除できません。</item>
+        <item>Lock がドイツ語に対応しました。</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>最初のバージョン：NFC タグをスキャンするとアプリをブロックし、もう一度スキャンすると元に戻ります。</item>
+        <item>緊急解除と、タグなしで Lock を試せる手動モード。</item>
+        <item>統計、ライトとダークのテーマ、データのバックアップ。</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>

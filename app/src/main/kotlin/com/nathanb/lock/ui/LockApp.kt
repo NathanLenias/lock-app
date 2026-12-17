@@ -52,6 +52,7 @@ import com.nathanb.lock.ui.screens.StatsScreen
 import com.nathanb.lock.ui.screens.settings.DataScreen
 import com.nathanb.lock.ui.screens.settings.PermissionsScreen
 import com.nathanb.lock.ui.screens.settings.SessionSettingsScreen
+import com.nathanb.lock.ui.screens.settings.UpdateHistoryScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesIntroScreen
 import com.nathanb.lock.ui.screens.websites.WebsitesScreen
 import com.nathanb.lock.util.PermissionHelper
@@ -182,6 +183,9 @@ fun LockApp(viewModel: LockViewModel, isNfcLaunch: Boolean = false) {
                             },
                             onNavigateToData = {
                                 navController.navigate("data")
+                            },
+                            onNavigateToHistory = {
+                                navController.navigate("update-history")
                             },
                             onNavigateToSessionSettings = {
                                 navController.navigate("session-settings")
@@ -364,6 +368,14 @@ fun LockApp(viewModel: LockViewModel, isNfcLaunch: Boolean = false) {
                         viewModel = viewModel,
                         onBack = { navController.popBackStack() },
                     )
+                }
+
+                composable(
+                    "update-history",
+                    enterTransition = { slideInHorizontally(initialOffsetX = { it }) + fadeIn(tween(300)) },
+                    popExitTransition = { slideOutHorizontally(targetOffsetX = { it }) + fadeOut(tween(300)) },
+                ) {
+                    UpdateHistoryScreen(onBack = { navController.popBackStack() })
                 }
 
                 composable(

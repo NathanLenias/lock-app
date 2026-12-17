@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Nfc
@@ -107,6 +108,7 @@ fun SettingsScreen(
     onNavigateToData: () -> Unit,
     onNavigateToSessionSettings: () -> Unit = {},
     onNavigateToSchedules: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
 ) {
     val colors = LockTheme.colors
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
@@ -359,6 +361,14 @@ fun SettingsScreen(
                         icon = Icons.Outlined.SelfImprovement,
                         title = stringResource(R.string.settings_breathing),
                         onClick = { showBreathingSheet = true },
+                    )
+                }
+
+                SettingsCard {
+                    SettingsRow(
+                        icon = Icons.Outlined.History,
+                        title = stringResource(R.string.settings_history),
+                        onClick = onNavigateToHistory,
                     )
                 }
 

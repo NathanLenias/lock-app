@@ -786,4 +786,105 @@
     <string name="notif_hold_access_title">Autoriser l\'accès aux notifications</string>
     <string name="notif_hold_access_body">Lock en a besoin pour mettre les notifications en attente. Tout reste sur votre téléphone.</string>
     <string name="notif_hold_access_later">Pas maintenant</string>
+
+    <!-- Update history -->
+    <string name="settings_history">Journal des mises à jour</string>
+    <string name="history_installed">Installée</string>
+    <string name="history_new">Nouveautés</string>
+    <string name="history_fixes">Corrections</string>
+    <string-array name="release_1_5_0_new">
+        <item>Un jardin, dans son propre onglet : une heure de session rapporte une goutte, pour planter et faire grandir tulipes, fleurs, buissons et arbres.</item>
+        <item>Le jardin vous suit sur un nouveau téléphone grâce à une sauvegarde.</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>Les petits tags NFC et les cartes MIFARE Classic s\'associent du premier coup.</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>L\'écran de blocage indique combien de fois vous avez tenté d\'ouvrir une app ou un site pendant la session.</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Les sites sont de nouveau bloqués dans Firefox.</item>
+        <item>Une app rouverte depuis le tiroir d\'apps est maintenant toujours bloquée.</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>À la fin d\'un déblocage d\'urgence, l\'app bloquée affichée à l\'écran se ferme tout de suite.</item>
+        <item>L\'écran de blocage n\'apparaît plus par erreur sur l\'écran d\'accueil ou de verrouillage.</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>Choisissez votre propre durée maximale de session, de 1 à 24 h.</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>Une app épinglée à l\'écran ne peut plus contourner le blocage.</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>Bloquez aussi des sites web dans votre navigateur, avec une liste par profil.</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock est disponible en turc, en coréen et en japonais.</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>Les dates des statistiques suivent la langue de l\'app.</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Les Réglages Android peuvent être bloqués comme n\'importe quelle app.</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>Tourner le téléphone pendant une session ne débloque plus vos apps.</item>
+        <item>Le bouton Support de l\'accueil répond de nouveau.</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Le blocage ne peut plus être arrêté depuis la liste des apps actives d\'Android.</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>Des plannings sur toute la journée, et un scan du tag qui peut mettre le blocage en pause au lieu de l\'arrêter.</item>
+        <item>Sessions sans échappatoire : choisissez leur durée et, si vous le souhaitez, restez bloqué jusqu\'au prochain scan.</item>
+        <item>Affichage en mode paysage.</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>Les sessions se terminent à l\'heure, même quand le téléphone est en veille.</item>
+        <item>Plus rien n\'est coupé sur les petits écrans.</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>Un scan du tag ne compte plus deux fois.</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>Sur Samsung, le blocage d\'une app n\'active plus le mode une main.</item>
+        <item>L\'écran de blocage ne revient plus après avoir été fermé.</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Compatibilité avec Android 16.</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>Les apps bloquées se ferment de façon plus fiable.</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>Les apps peuvent être choisies plus tard quand cette étape est passée à la configuration.</item>
+        <item>L\'accueil vous prévient quand l\'écriture d\'un tag échoue.</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>La configuration s\'affiche bien avec une grande taille de texte.</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>Les plannings : le blocage démarre et s\'arrête tout seul, aux jours et heures de votre choix.</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>Quand l\'association d\'un tag est interrompue, Lock vous le dit et vous laisse réessayer.</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>Lock vous prévient si le blocage n\'est pas encore autorisé quand vous lancez un profil.</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>Les sessions sans échappatoire se terminent dès que le minuteur arrive à zéro.</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>Plusieurs profils, chacun avec ses apps et son tag.</item>
+        <item>Les sessions sans échappatoire : un minuteur, et aucun déblocage possible avant la fin.</item>
+        <item>Lock est disponible en allemand.</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>Première version : scannez un tag NFC pour bloquer vos apps, scannez-le de nouveau pour les retrouver.</item>
+        <item>Des déblocages d\'urgence, et un mode manuel pour essayer Lock sans tag.</item>
+        <item>Des statistiques, un thème clair et un thème sombre, et la sauvegarde de vos données.</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>

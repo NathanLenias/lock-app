@@ -760,4 +760,105 @@
     <string name="notif_hold_access_title">Bildirim erişimine izin verin</string>
     <string name="notif_hold_access_body">Lock\'un bildirimleri bekletmek için buna ihtiyacı var. Her şey telefonunuzda kalır.</string>
     <string name="notif_hold_access_later">Şimdi değil</string>
+
+    <!-- Update history -->
+    <string name="settings_history">Güncelleme geçmişi</string>
+    <string name="history_installed">Yüklü</string>
+    <string name="history_new">Yenilikler</string>
+    <string name="history_fixes">Düzeltmeler</string>
+    <string-array name="release_1_5_0_new">
+        <item>Kendi sekmesinde bir bahçe: bir saatlik oturum bir damla kazandırır; damlalarla lale, çiçek, çalı ve ağaç dikip büyütürsünüz.</item>
+        <item>Bahçe, yedekleme sayesinde yeni telefonunuza taşınır.</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>Küçük NFC etiketleri ve MIFARE Classic kartlar ilk denemede eşleşir.</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>Engelleme ekranı, oturum boyunca bir uygulamayı veya siteyi kaç kez açmayı denediğinizi gösterir.</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Siteler Firefox\'ta yeniden engelleniyor.</item>
+        <item>Uygulama çekmecesinden yeniden açılan bir uygulama artık her zaman engelleniyor.</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>Acil kilit açma sona erdiğinde ekrandaki engellenen uygulama hemen kapanır.</item>
+        <item>Engelleme ekranı artık ana ekranda veya kilit ekranında yanlışlıkla görünmüyor.</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>Maksimum oturum süresini 1 ile 24 saat arasında kendiniz belirleyin.</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>Ekrana sabitlenen bir uygulama artık engellemeyi aşamaz.</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>Tarayıcınızda siteleri de engelleyin; her profilin kendi listesi vardır.</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock artık Türkçe, Korece ve Japonca kullanılabiliyor.</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>İstatistiklerdeki tarihler uygulamanın diline uyar.</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Android Ayarları da diğer uygulamalar gibi engellenebilir.</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>Oturum sırasında telefonu döndürmek artık uygulamalarınızın engelini kaldırmıyor.</item>
+        <item>Ana ekrandaki destek düğmesi yeniden çalışıyor.</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Engelleme artık Android\'in etkin uygulamalar listesinden durdurulamaz.</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>Tüm gün süren zamanlamalar ve engellemeyi bitirmek yerine mola verebilen etiket okutması.</item>
+        <item>Kaçışsız oturumlar: süreyi seçin ve isterseniz bir sonraki okutmaya kadar engelli kalın.</item>
+        <item>Yatay ekran düzeni.</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>Telefon uykudayken bile oturumlar zamanında sona erer.</item>
+        <item>Küçük ekranlarda artık hiçbir şey kesilmiyor.</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>Tek bir etiket okutması artık iki kez sayılmıyor.</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>Samsung telefonlarda bir uygulamanın engellenmesi artık tek el modunu açmıyor.</item>
+        <item>Engelleme ekranı kapatıldıktan sonra yeniden açılmıyor.</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Android 16 ile uyumlu.</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>Engellenen uygulamalar daha güvenilir şekilde kapanır.</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>Kurulumda bu adım atlandığında uygulamalar daha sonra seçilebilir.</item>
+        <item>Bir etikete yazma başarısız olduğunda ana ekran sizi uyarır.</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>Kurulum, büyük yazı boyutlarıyla da düzgün görüntülenir.</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>Zamanlamalar: engelleme, seçtiğiniz gün ve saatlerde kendiliğinden başlar ve biter.</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>Etiket eşleştirmesi yarıda kalırsa Lock bunu bildirir ve yeniden denemenizi sağlar.</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>Bir profili başlattığınızda engellemeye henüz izin verilmemişse Lock sizi uyarır.</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>Kaçışsız oturumlar, sayaç sıfıra ulaştığı anda sona erer.</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>Her birinin kendi uygulamaları ve etiketi olan birden fazla profil.</item>
+        <item>Kaçışsız oturumlar: bir sayaç ve süre bitmeden engeli kaldırmak mümkün değil.</item>
+        <item>Lock artık Almanca kullanılabiliyor.</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>İlk sürüm: uygulamalarınızı engellemek için bir NFC etiketi okutun, geri almak için yeniden okutun.</item>
+        <item>Acil kilit açma hakları ve Lock\'u etiketsiz denemek için manuel mod.</item>
+        <item>İstatistikler, açık ve koyu tema, verilerinizin yedeklenmesi.</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>

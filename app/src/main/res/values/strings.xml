@@ -760,4 +760,105 @@
     <string name="notif_hold_access_title">Allow notification access</string>
     <string name="notif_hold_access_body">Lock needs it to put notifications on hold. Everything stays on your phone.</string>
     <string name="notif_hold_access_later">Not now</string>
+
+    <!-- Update history -->
+    <string name="settings_history">Update history</string>
+    <string name="history_installed">Installed</string>
+    <string name="history_new">New</string>
+    <string name="history_fixes">Fixes</string>
+    <string-array name="release_1_5_0_new">
+        <item>A garden, in its own tab: an hour of session earns a drop to plant and grow tulips, flowers, bushes and trees.</item>
+        <item>The garden follows you to a new phone with a backup.</item>
+    </string-array>
+    <string-array name="release_1_5_0_fixes">
+        <item>Small NFC tags and MIFARE Classic cards pair on the first try.</item>
+    </string-array>
+    <string-array name="release_1_4_3_new">
+        <item>The block screen shows how many times you tried to open an app or a website during the session.</item>
+    </string-array>
+    <string-array name="release_1_4_3_fixes">
+        <item>Websites are blocked again in Firefox.</item>
+        <item>An app reopened from the app drawer is now always blocked.</item>
+    </string-array>
+    <string-array name="release_1_4_2_fixes">
+        <item>When an emergency unlock ends, the blocked app on screen closes right away.</item>
+        <item>The block screen no longer shows up by mistake on the home screen or the lock screen.</item>
+    </string-array>
+    <string-array name="release_1_4_1_new">
+        <item>Set your own maximum session duration, from 1 to 24 hours.</item>
+    </string-array>
+    <string-array name="release_1_4_1_fixes">
+        <item>An app pinned to the screen can no longer get around blocking.</item>
+    </string-array>
+    <string-array name="release_1_4_0_new">
+        <item>Block websites in your browser too, with a list for each profile.</item>
+    </string-array>
+    <string-array name="release_1_3_4_new">
+        <item>Lock is available in Turkish, Korean and Japanese.</item>
+    </string-array>
+    <string-array name="release_1_3_4_fixes">
+        <item>The dates in Stats follow the language of the app.</item>
+    </string-array>
+    <string-array name="release_1_3_3_new">
+        <item>Android Settings can be blocked like any other app.</item>
+    </string-array>
+    <string-array name="release_1_3_2_fixes">
+        <item>Rotating the phone during a session no longer unblocks your apps.</item>
+        <item>The Support button on the home screen works again.</item>
+    </string-array>
+    <string-array name="release_1_3_1_fixes">
+        <item>Blocking can no longer be stopped from Android\'s list of active apps.</item>
+    </string-array>
+    <string-array name="release_1_3_0_new">
+        <item>All-day schedules, and a tag scan that can pause blocking instead of ending it.</item>
+        <item>Sessions with no escape: choose their duration, and stay blocked until the next scan if you wish.</item>
+        <item>Landscape layout.</item>
+    </string-array>
+    <string-array name="release_1_3_0_fixes">
+        <item>Sessions end on time, even when the phone is asleep.</item>
+        <item>Nothing is cut off on small screens any more.</item>
+    </string-array>
+    <string-array name="release_1_2_6_fixes">
+        <item>One tag scan no longer counts twice.</item>
+    </string-array>
+    <string-array name="release_1_2_5_fixes">
+        <item>On Samsung phones, blocking an app no longer turns on one-handed mode.</item>
+        <item>The block screen no longer comes back after you close it.</item>
+    </string-array>
+    <string-array name="release_1_2_4_new">
+        <item>Ready for Android 16.</item>
+    </string-array>
+    <string-array name="release_1_2_4_fixes">
+        <item>Blocked apps close more reliably.</item>
+    </string-array>
+    <string-array name="release_1_2_3_fixes">
+        <item>Apps can be chosen later when you skip that step during setup.</item>
+        <item>The home screen tells you when writing to a tag fails.</item>
+    </string-array>
+    <string-array name="release_1_2_2_fixes">
+        <item>Setup works with large text sizes.</item>
+    </string-array>
+    <string-array name="release_1_2_new">
+        <item>Schedules: blocking starts and stops on its own, on the days and times you choose.</item>
+    </string-array>
+    <string-array name="release_1_2_fixes">
+        <item>If pairing a tag is interrupted, Lock now tells you and lets you try again.</item>
+    </string-array>
+    <string-array name="release_1_1_4_new">
+        <item>Lock warns you if blocking is not allowed yet when you start a profile.</item>
+    </string-array>
+    <string-array name="release_1_1_4_fixes">
+        <item>Sessions with no escape end the moment the timer reaches zero.</item>
+    </string-array>
+    <string-array name="release_1_1_0_new">
+        <item>Several profiles, each with its own apps and its own tag.</item>
+        <item>Sessions with no escape: a timer, and no way to unblock before it ends.</item>
+        <item>Lock is available in German.</item>
+    </string-array>
+    <string-array name="release_1_0_0_new">
+        <item>First version: scan an NFC tag to block your apps, scan it again to get them back.</item>
+        <item>Emergency unlocks, and a manual mode to try Lock without a tag.</item>
+        <item>Stats, light and dark themes, and backup of your data.</item>
+    </string-array>
+    <!-- End of update history -->
 </resources>
