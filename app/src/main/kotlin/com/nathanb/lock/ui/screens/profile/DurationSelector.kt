@@ -21,6 +21,10 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,122 +47,182 @@ private const val CUSTOM_MAX_MS = 120 * MINUTE_MS
 private const val CUSTOM_STEP_MS = 5 * MINUTE_MS
 private const val CUSTOM_DEFAULT_MS = 30 * MINUTE_MS
 
-/**
- * No-escape duration picker: four preset chips (big number over "min") and a
- * custom card that expands into a minus/plus stepper when selected.
- */
+/** A preset chip: [value] in big over its [unit]. */
+data class DurationPreset(val ms: Long, val value: String, val unit: String)
+
+/** No-escape duration picker. */
 @Composable
 fun DurationPicker(
     selectedMs: Long,
     onSelect: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LockTheme.colors
-    val isCustom = selectedMs !in DURATION_OPTIONS_MS
+    val minutes = stringResource(R.string.profile_duration_unit)
+    DurationPicker(
+        presets = DURATION_OPTIONS_MS.map { DurationPreset(it, "${it / MINUTE_MS}", minutes) },
+        customDefaultMs = CUSTOM_DEFAULT_MS,
+        selectedMs = selectedMs,
+        onSelect = onSelect,
+        modifier = modifier,
+    )
+}
+
+/** Preset chips and a custom card that expands into a minus/plus stepper (5 to 120 min). */
+@Composable
+fun DurationPicker(
+    presets: List<DurationPreset>,
+    customDefaultMs: Long,
+    selectedMs: Long,
+    onSelect: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Kept apart from the value: stepping onto a preset must not close the stepper.
+    var customOpen by rememberSaveable { mutableStateOf(false) }
+    val isCustom = customOpen || presets.none { it.ms == selectedMs }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            DURATION_OPTIONS_MS.forEach { ms ->
+            presets.forEach { preset ->
                 DurationChip(
-                    value = "${ms / MINUTE_MS}",
-                    unit = stringResource(R.string.profile_duration_unit),
-                    selected = !isCustom && ms == selectedMs,
-                    onClick = { onSelect(ms) },
+                    value = preset.value,
+                    unit = preset.unit,
+                    selected = !isCustom && preset.ms == selectedMs,
+                    onClick = {
+                        customOpen = false
+                        onSelect(preset.ms)
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }
         }
+        CustomStepperCard(
+            selected = isCustom,
+            onOpen = {
+                customOpen = true
+                onSelect(customDefaultMs)
+            },
+            value = "${selectedMs / MINUTE_MS}",
+            unit = stringResource(R.string.profile_duration_unit),
+            decreaseLabel = stringResource(R.string.profile_duration_decrease),
+            increaseLabel = stringResource(R.string.profile_duration_increase),
+            canDecrease = selectedMs > CUSTOM_MIN_MS,
+            canIncrease = selectedMs < CUSTOM_MAX_MS,
+            onDecrease = {
+                customOpen = true
+                onSelect((selectedMs - CUSTOM_STEP_MS).coerceAtLeast(CUSTOM_MIN_MS))
+            },
+            onIncrease = {
+                customOpen = true
+                onSelect((selectedMs + CUSTOM_STEP_MS).coerceAtMost(CUSTOM_MAX_MS))
+            },
+        )
+    }
+}
 
-        Column(
+/** "Custom" card under preset chips: closed, or selected with its minus/plus stepper. */
+@Composable
+internal fun CustomStepperCard(
+    selected: Boolean,
+    onOpen: () -> Unit,
+    value: String,
+    unit: String,
+    decreaseLabel: String,
+    increaseLabel: String,
+    canDecrease: Boolean,
+    canIncrease: Boolean,
+    onDecrease: () -> Unit,
+    onIncrease: () -> Unit,
+) {
+    val colors = LockTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.cardContainer),
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.cardContainer),
+                .background(if (selected) colors.primary else Color.Transparent)
+                .clickable { if (!selected) onOpen() }
+                .padding(horizontal = 16.dp, vertical = 17.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            Icon(
+                imageVector = Icons.Outlined.Tune,
+                contentDescription = null,
+                tint = if (selected) Color.White else colors.onSurface,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(R.string.profile_duration_custom),
+                fontFamily = SatoshiFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                color = if (selected) Color.White else colors.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = if (selected) Icons.Outlined.CheckCircle else Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = if (selected) Color.White else colors.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        if (selected) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(if (isCustom) colors.primary else Color.Transparent)
-                    .clickable { if (!isCustom) onSelect(CUSTOM_DEFAULT_MS) }
-                    .padding(horizontal = 16.dp, vertical = 17.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Tune,
-                    contentDescription = null,
-                    tint = if (isCustom) Color.White else colors.onSurface,
-                    modifier = Modifier.size(20.dp),
+                StepperButton(
+                    icon = Icons.Outlined.Remove,
+                    contentDescription = decreaseLabel,
+                    background = colors.onSurfaceVariant.copy(alpha = 0.08f),
+                    tint = colors.onSurface,
+                    enabled = canDecrease,
+                    onClick = onDecrease,
                 )
-                Text(
-                    text = stringResource(R.string.profile_duration_custom),
-                    fontFamily = SatoshiFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    color = if (isCustom) Color.White else colors.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                Icon(
-                    imageVector = if (isCustom) Icons.Outlined.CheckCircle else Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = if (isCustom) Color.White else colors.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            if (isCustom) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    StepperButton(
-                        icon = Icons.Outlined.Remove,
-                        contentDescription = stringResource(R.string.profile_duration_decrease),
-                        background = colors.onSurfaceVariant.copy(alpha = 0.08f),
-                        tint = colors.onSurface,
-                        enabled = selectedMs > CUSTOM_MIN_MS,
-                        onClick = { onSelect((selectedMs - CUSTOM_STEP_MS).coerceAtLeast(CUSTOM_MIN_MS)) },
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        text = value,
+                        fontFamily = SatoshiFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 26.sp,
+                        color = colors.onSurface,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(
-                            text = "${selectedMs / MINUTE_MS}",
-                            fontFamily = SatoshiFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp,
-                            color = colors.onSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.profile_duration_unit),
-                            fontFamily = SatoshiFamily,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                    StepperButton(
-                        icon = Icons.Outlined.Add,
-                        contentDescription = stringResource(R.string.profile_duration_increase),
-                        background = colors.primary,
-                        tint = Color.White,
-                        enabled = selectedMs < CUSTOM_MAX_MS,
-                        onClick = { onSelect((selectedMs + CUSTOM_STEP_MS).coerceAtMost(CUSTOM_MAX_MS)) },
+                    Text(
+                        text = unit,
+                        fontFamily = SatoshiFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        color = colors.onSurfaceVariant,
                     )
                 }
+                StepperButton(
+                    icon = Icons.Outlined.Add,
+                    contentDescription = increaseLabel,
+                    background = colors.primary,
+                    tint = Color.White,
+                    enabled = canIncrease,
+                    onClick = onIncrease,
+                )
             }
         }
     }
 }
 
-/** Preset duration chip: big number over its unit, shared by profile and schedule pickers. */
+/** Preset chip: big value over its unit (if any), shared by profile and schedule pickers. */
 @Composable
 fun DurationChip(
     value: String,
-    unit: String,
+    unit: String?,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -177,10 +241,11 @@ fun DurationChip(
             text = value,
             fontFamily = SatoshiFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            fontSize = if (unit == null && value.length > 2) 17.sp else 22.sp,
+            maxLines = 1,
             color = if (selected) Color.White else colors.onSurface,
         )
-        Text(
+        if (unit != null) Text(
             text = unit,
             fontFamily = SatoshiFamily,
             fontWeight = FontWeight.Medium,

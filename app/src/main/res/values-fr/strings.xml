@@ -658,6 +658,7 @@
     <string name="profile_continuity_disabled">Associez un tag NFC pour pouvoir activer la continuité.</string>
     <string name="profile_dissociate_tag">Dissocier ce tag</string>
     <string name="toast_pause_resumes">Pause · le blocage reprend dans %d min</string>
+    <string name="toast_pause_limit">Plus de pause disponible pour ce planning.</string>
     <string name="schedule_window_label">Fenêtre</string>
     <string name="schedule_all_day">Toute la journée</string>
     <string name="schedule_all_day_subtitle">Couvre 24 h/24, sans occuper de plage horaire</string>
@@ -667,6 +668,16 @@
     <string name="schedule_scan_unlock_hint">Débloque jusqu\'à la prochaine occurrence du planning.</string>
     <string name="schedule_scan_pause_hint">Débloque un temps limité, puis le blocage reprend automatiquement.</string>
     <string name="schedule_pause_duration_label">Durée de la pause</string>
+    <string name="schedule_pause_count_label">Nombre de pauses</string>
+    <string name="schedule_pause_count_unlimited">Illimité</string>
+    <string name="schedule_pause_count_decrease">Moins de pauses</string>
+    <string name="schedule_pause_count_increase">Plus de pauses</string>
+    <string name="schedule_pause_count_hint">Une fois la limite atteinte, votre tag n\'ouvre plus de pause jusqu\'à la prochaine période du planning.</string>
+    <plurals name="schedule_pause_count_unit">
+        <item quantity="one">pause</item>
+        <item quantity="other">pauses</item>
+        <item quantity="many">pauses</item>
+    </plurals>
     <string name="duration_unit_hour">h</string>
     <string name="inapp_changelog_3_title">Jour après jour</string>
     <string name="inapp_changelog_3_body">Le terrain s\'agrandit aux jours 15, 90 et 180, tant que Lock reste installé.</string>

@@ -123,12 +123,19 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
     }
 }
 
+val MIGRATION_9_10 = object : Migration(9, 10) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Pause limit per schedule window: null keeps today's unlimited pauses.
+        db.execSQL("ALTER TABLE `schedules` ADD COLUMN `maxPauses` INTEGER")
+    }
+}
+
 @Database(
     entities = [
         Profile::class, Session::class, NfcTag::class, Schedule::class, ScheduleProfileLink::class,
         GardenPlot::class, GardenState::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

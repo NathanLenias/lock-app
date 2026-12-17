@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.nathanb.lock.R
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nathanb.lock.BuildConfig
@@ -468,6 +469,8 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
                     cancelEmergency()
                     SessionNotifier.stop(getApplication())
                 }
+                // The emergency pause, if any, keeps running: nothing was unlocked.
+                is NfcResult.PauseLimitReached -> cancelGracePeriod()
                 is NfcResult.TagPaired -> {
                     _pairingWriteResult.value = result.writeResult
                     // UID-only MIFARE Classic: remembered so the background route turns on
@@ -573,11 +576,20 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     fun manualUnlock() {
         viewModelScope.launch {
             if (lockState.value.isNoEscape) return@launch // no manual unlock during no-escape
+            if (refusedByPauseLimit()) return@launch
             cancelGracePeriod()
             cancelEmergency()
             repository.endLockSession(EndReason.MANUAL.value)
             SessionNotifier.stop(getApplication())
         }
+    }
+
+    /** Without a tag, the unlock button follows the same pause limit as a scan. */
+    private suspend fun refusedByPauseLimit(): Boolean {
+        if (!lockState.value.isScheduleOrigin || !repository.isPauseLimitReached()) return false
+        val app = getApplication<Application>()
+        Toast.makeText(app, app.getString(R.string.toast_pause_limit), Toast.LENGTH_SHORT).show()
+        return true
     }
 
     fun enableManualMode() {
@@ -626,6 +638,7 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
     fun cancelLock() {
         viewModelScope.launch {
             if (lockState.value.isNoEscape) return@launch // no-escape has no grace to cancel
+            if (refusedByPauseLimit()) return@launch
             cancelGracePeriod()
             cancelEmergency()
             repository.endLockSession(EndReason.CANCELLED.value)
@@ -897,11 +910,12 @@ class LockViewModel(application: Application) : AndroidViewModel(application) {
         allDay: Boolean = false,
         scanBehavior: String = com.nathanb.lock.data.model.ScanBehavior.UNLOCK.value,
         pauseDurationMs: Long? = null,
+        maxPauses: Int? = null,
     ) {
         viewModelScope.launch {
             repository.createSchedule(
                 daysOfWeek, startMinuteOfDay, endMinuteOfDay, profileIds,
-                allDay, scanBehavior, pauseDurationMs,
+                allDay, scanBehavior, pauseDurationMs, maxPauses,
             )
             rearmSchedules()
         }

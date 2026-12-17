@@ -80,6 +80,8 @@ data class Schedule(
     @ColumnInfo(defaultValue = "unlock") val scanBehavior: String = ScanBehavior.UNLOCK.value,
     /** PAUSE behavior only: how long a scan unblocks before blocking resumes. */
     val pauseDurationMs: Long? = null,
+    /** PAUSE behavior only: pauses allowed per occurrence of the window; null = unlimited. */
+    val maxPauses: Int? = null,
 )
 
 @Entity(

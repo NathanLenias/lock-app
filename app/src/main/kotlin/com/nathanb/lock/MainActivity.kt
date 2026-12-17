@@ -125,6 +125,9 @@ class MainActivity : ComponentActivity() {
             is NfcResult.IgnoredNoEscapeActive -> {
                 Toast.makeText(this, getString(R.string.toast_no_escape_active), Toast.LENGTH_SHORT).show()
             }
+            is NfcResult.PauseLimitReached -> {
+                Toast.makeText(this, getString(R.string.toast_pause_limit), Toast.LENGTH_SHORT).show()
+            }
             is NfcResult.UnknownTag -> {
                 Toast.makeText(this, getString(R.string.toast_unknown_tag), Toast.LENGTH_SHORT).show()
             }

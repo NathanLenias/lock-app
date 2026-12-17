@@ -192,6 +192,7 @@ object BackupManager {
                     put("allDay", schedule.allDay)
                     put("scanBehavior", schedule.scanBehavior)
                     if (schedule.pauseDurationMs != null) put("pauseDurationMs", schedule.pauseDurationMs)
+                    if (schedule.maxPauses != null) put("maxPauses", schedule.maxPauses)
                 })
             }
         }
@@ -266,6 +267,7 @@ object BackupManager {
                 allDay = obj.optBoolean("allDay", false),
                 scanBehavior = obj.optString("scanBehavior", "unlock"),
                 pauseDurationMs = if (obj.has("pauseDurationMs")) obj.getLong("pauseDurationMs") else null,
+                maxPauses = if (obj.has("maxPauses")) obj.getInt("maxPauses") else null,
             )
         }
     }

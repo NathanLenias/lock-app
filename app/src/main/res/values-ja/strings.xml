@@ -630,6 +630,7 @@
     <string name="profile_continuity_disabled">継続を有効にするには、このプロフィールにタグを関連付けてください。</string>
     <string name="profile_dissociate_tag">このタグの関連付けを解除</string>
     <string name="toast_pause_resumes">一時停止中・%d分後にブロックを再開します</string>
+    <string name="toast_pause_limit">このスケジュールで使える一時停止は残っていません。</string>
     <string name="schedule_window_label">時間帯</string>
     <string name="schedule_all_day">終日</string>
     <string name="schedule_all_day_subtitle">時間帯を指定せず、1 日 24 時間を対象にします</string>
@@ -639,6 +640,14 @@
     <string name="schedule_scan_unlock_hint">スケジュールの次の開始時刻までブロックを解除します。</string>
     <string name="schedule_scan_pause_hint">一定時間だけ解除し、その後自動的にブロックを再開します。</string>
     <string name="schedule_pause_duration_label">一時停止の時間</string>
+    <string name="schedule_pause_count_label">一時停止の回数</string>
+    <string name="schedule_pause_count_unlimited">無制限</string>
+    <string name="schedule_pause_count_decrease">回数を減らす</string>
+    <string name="schedule_pause_count_increase">回数を増やす</string>
+    <string name="schedule_pause_count_hint">上限に達すると、スケジュールの次の時間帯まで、タグで一時停止できなくなります。</string>
+    <plurals name="schedule_pause_count_unit">
+        <item quantity="other">回</item>
+    </plurals>
     <string name="duration_unit_hour">時間</string>
     <string name="inapp_changelog_3_title">一日一日</string>
     <string name="inapp_changelog_3_body">Lockをインストールしたままにしておくと、15日目・90日目・180日目に土地が広がります。</string>

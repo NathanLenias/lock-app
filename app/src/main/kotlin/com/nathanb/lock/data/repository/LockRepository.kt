@@ -98,6 +98,9 @@ class LockRepository(
         val IS_SCHEDULE_ORIGIN = booleanPreferencesKey("is_schedule_origin")
         val CONSUMED_WINDOWS = stringPreferencesKey("consumed_windows")
         val PAUSED_UNTIL = longPreferencesKey("schedule_paused_until")
+
+        /** Pauses taken per window occurrence, one "scheduleId:epochDay#count" per line. */
+        val PAUSES_USED = stringPreferencesKey("schedule_pauses_used")
     }
 
     /** Reasons that mean the USER ended the session: covering windows get consumed for the day. */
@@ -304,11 +307,13 @@ class LockRepository(
             val (pausing, unlocking) = covering.partition {
                 ScanBehavior.fromValue(schedulesById[it.scheduleId]?.scanBehavior) == ScanBehavior.PAUSE
             }
-            if (pausing.isNotEmpty()) {
+            // Pause limit reached: no pause, the evaluation below locks the window again.
+            if (pausing.isNotEmpty() && !isPauseLimitReached()) {
                 // Overlapping pause windows: the strictest (shortest) pause wins.
                 val pauseMs = pausing.mapNotNull { schedulesById[it.scheduleId]?.pauseDurationMs }
                     .minOrNull() ?: Constants.DEFAULT_SCHEDULE_PAUSE_MS
                 pausedUntil = zonedNow().toInstant().toEpochMilli() + pauseMs
+                recordPause(pausing.map { it.consumptionKey })
             }
             unlocking.map { it.consumptionKey }
         } else {
@@ -342,6 +347,10 @@ class LockRepository(
      * Scanning while a pause is already running RESTARTS it for the pause duration (no
      * stacking). Returns the new pausedUntil, or null when no pause is active over a
      * covering pause-behavior window (callers fall through to normal scan handling).
+     *
+     * Over a window with a pause limit, the restart costs one pause, otherwise scanning just
+     * before the end would make a single pause last forever. None left: the running pause
+     * goes on to its own end.
      */
     suspend fun restartActivePause(): Long? {
         val nowMs = zonedNow().toInstant().toEpochMilli()
@@ -352,13 +361,55 @@ class LockRepository(
             .coveringOccurrences(schedulesById.values.toList(), zonedNow())
             .filter { ScanBehavior.fromValue(schedulesById[it.scheduleId]?.scanBehavior) == ScanBehavior.PAUSE }
         if (pausing.isEmpty()) return null
+        if (isPauseLimitReached()) return current
         val pauseMs = pausing.mapNotNull { schedulesById[it.scheduleId]?.pauseDurationMs }
             .minOrNull() ?: Constants.DEFAULT_SCHEDULE_PAUSE_MS
         val newUntil = nowMs + pauseMs
         dataStore.edit { it[Keys.PAUSED_UNTIL] = newUntil }
+        recordPause(pausing.map { it.consumptionKey })
         onSessionEnded?.invoke() // re-arm the resume alarm on the new deadline
         return newUntil
     }
+
+    /**
+     * True when a window covering now allows a limited number of pauses and they are all
+     * taken. A pause suspends every scheduled block at once, so the strictest window decides.
+     * Windows that block nothing right now (no profile attached, already consumed) don't count.
+     */
+    suspend fun isPauseLimitReached(): Boolean {
+        val schedulesById = scheduleDao.getAllOnce().associateBy { it.id }
+        val linked = scheduleProfileDao.getAllOnce().map { it.scheduleId }.toSet()
+        val prefs = dataStore.data.first()
+        val consumed = decodeStringSet(prefs[Keys.CONSUMED_WINDOWS])
+        val used = decodePausesUsed(prefs[Keys.PAUSES_USED])
+        return ScheduleWindowCalculator
+            .coveringOccurrences(schedulesById.values.toList(), zonedNow())
+            .filter { it.scheduleId in linked && it.consumptionKey !in consumed }
+            .any { occurrence ->
+                val schedule = schedulesById.getValue(occurrence.scheduleId)
+                val max = schedule.maxPauses
+                    .takeIf { ScanBehavior.fromValue(schedule.scanBehavior) == ScanBehavior.PAUSE }
+                max != null && (used[occurrence.consumptionKey] ?: 0) >= max
+            }
+    }
+
+    /** Counts one pause on each occurrence and drops the counts of past days. */
+    private suspend fun recordPause(occurrenceKeys: List<String>) {
+        val today = zonedNow().toLocalDate()
+        dataStore.edit { prefs ->
+            val used = decodePausesUsed(prefs[Keys.PAUSES_USED]).toMutableMap()
+            occurrenceKeys.forEach { used[it] = (used[it] ?: 0) + 1 }
+            val recent = ScheduleWindowCalculator.pruneConsumed(used.keys, today)
+            prefs[Keys.PAUSES_USED] = encodeStringSet(
+                used.filterKeys { it in recent }.map { (key, count) -> "$key#$count" }.toSet(),
+            )
+        }
+    }
+
+    private fun decodePausesUsed(encoded: String?): Map<String, Int> =
+        decodeStringSet(encoded).associate { entry ->
+            entry.substringBefore('#') to (entry.substringAfter('#').toIntOrNull() ?: 0)
+        }
 
     /** Live pause deadline for the UI (epoch ms; 0 = none). */
     val schedulePausedUntilFlow: Flow<Long> = dataStore.data.map { it[Keys.PAUSED_UNTIL] ?: 0L }
@@ -623,6 +674,7 @@ class LockRepository(
         allDay: Boolean = false,
         scanBehavior: String = ScanBehavior.UNLOCK.value,
         pauseDurationMs: Long? = null,
+        maxPauses: Int? = null,
     ): Long {
         clearSchedulePause()
         val id = scheduleDao.insert(
@@ -633,6 +685,7 @@ class LockRepository(
                 allDay = allDay,
                 scanBehavior = scanBehavior,
                 pauseDurationMs = pauseDurationMs,
+                maxPauses = maxPauses,
             )
         )
         scheduleProfileDao.insertAll(

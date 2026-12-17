@@ -645,6 +645,7 @@
     <string name="profile_continuity_disabled">Sürekliliği etkinleştirmek için bu profile bir etiket eşleştirin.</string>
     <string name="profile_dissociate_tag">Bu etiketin eşleşmesini kaldır</string>
     <string name="toast_pause_resumes">Mola · engelleme %d dk sonra devam eder</string>
+    <string name="toast_pause_limit">Bu zamanlama için mola hakkınız kalmadı.</string>
     <string name="schedule_window_label">Aralık</string>
     <string name="schedule_all_day">Tüm gün</string>
     <string name="schedule_all_day_subtitle">Saat aralığı seçmeden günün 24 saatini kapsar</string>
@@ -654,6 +655,15 @@
     <string name="schedule_scan_unlock_hint">Zamanlamanın bir sonraki tekrarına kadar engellemeyi kaldırır.</string>
     <string name="schedule_scan_pause_hint">Sınırlı bir süre için engellemeyi kaldırır, ardından engelleme otomatik olarak devam eder.</string>
     <string name="schedule_pause_duration_label">Mola süresi</string>
+    <string name="schedule_pause_count_label">Mola sayısı</string>
+    <string name="schedule_pause_count_unlimited">Sınırsız</string>
+    <string name="schedule_pause_count_decrease">Daha az mola</string>
+    <string name="schedule_pause_count_increase">Daha fazla mola</string>
+    <string name="schedule_pause_count_hint">Sınıra ulaşıldığında etiketiniz, zamanlamanın bir sonraki dönemine kadar yeni mola başlatmaz.</string>
+    <plurals name="schedule_pause_count_unit">
+        <item quantity="one">mola</item>
+        <item quantity="other">mola</item>
+    </plurals>
     <string name="duration_unit_hour">sa</string>
     <string name="inapp_changelog_3_title">Gün be gün</string>
     <string name="inapp_changelog_3_body">Lock yüklü kaldığı sürece alan 15., 90. ve 180. günlerde büyür.</string>

@@ -74,6 +74,9 @@ sealed interface NfcResult {
     /** Scheduled pause-window scan: unblocked for a limited time, blocking resumes alone. */
     data class Paused(val resumeInMinutes: Int, val tagName: String?) : NfcResult
     data object IgnoredNoEscapeActive : NfcResult
+
+    /** The schedule covering now has no pause left: blocking goes on. */
+    data object PauseLimitReached : NfcResult
     data object UnknownTag : NfcResult
     data class Error(@StringRes val messageRes: Int) : NfcResult
 }
@@ -299,6 +302,11 @@ class NfcManager(
             if (state.isNoEscape) {
                 if (BuildConfig.DEBUG) Log.d(TAG, "Tap ignored — no-escape session active")
                 NfcResult.IgnoredNoEscapeActive
+            } else if (repository.isPauseLimitReached()) {
+                if (BuildConfig.DEBUG) Log.d(TAG, "No pause left for this window")
+                // A session started by hand still ends; the schedule then takes over.
+                if (!state.isScheduleOrigin) repository.endLockSession(EndReason.NFC.value)
+                NfcResult.PauseLimitReached
             } else {
                 val pausedUntil = repository.endLockSession(EndReason.NFC.value)
                 if (pausedUntil != null) {
