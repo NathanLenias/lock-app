@@ -372,7 +372,10 @@
     <string name="onboarding_apps_popular">POPULAR</string>
     <string name="onboarding_apps_all">ALL APPS</string>
     <string name="onboarding_apps_search">Search for an app…</string>
-    <string name="onboarding_apps_cta">Continue · %d apps</string>
+    <plurals name="onboarding_apps_cta">
+        <item quantity="one">Continue · %1$d app</item>
+        <item quantity="other">Continue · %1$d apps</item>
+    </plurals>
     <string name="onboarding_apps_skip">Choose later</string>
 
     <!-- Onboarding: NFC (Page 5) -->
@@ -514,7 +517,10 @@
     <string name="wizard_recap_name">Name</string>
     <string name="wizard_recap_type">Type</string>
     <string name="wizard_recap_apps">Apps</string>
-    <string name="wizard_recap_apps_value">%d apps</string>
+    <plurals name="wizard_recap_apps_value">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="wizard_recap_duration">Duration</string>
     <string name="wizard_recap_default">Set as default profile</string>
     <string name="wizard_recap_default_subtitle">Started from the home screen</string>
@@ -524,8 +530,14 @@
     <string name="profile_type_standard_subtitle">Turns on and off with your NFC tag.</string>
     <string name="profile_type_no_escape_title">No-escape session</string>
     <string name="profile_type_no_escape_subtitle">Pick a duration, start, and stay focused until the end.</string>
-    <string name="profile_apps_count_blocked">%d apps will be blocked</string>
-    <string name="profile_apps_count_inaccessible">%d apps will be inaccessible</string>
+    <plurals name="profile_apps_count_blocked">
+        <item quantity="one">%1$d app will be blocked</item>
+        <item quantity="other">%1$d apps will be blocked</item>
+    </plurals>
+    <plurals name="profile_apps_count_inaccessible">
+        <item quantity="one">%1$d app will be inaccessible</item>
+        <item quantity="other">%1$d apps will be inaccessible</item>
+    </plurals>
     <string name="profile_default_toggle">Default profile</string>
     <string name="profile_default_toggle_subtitle">Activated from the home screen</string>
     <string name="profile_default_locked_info">A no-escape profile can\'t be set as default.</string>

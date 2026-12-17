@@ -372,7 +372,10 @@
     <string name="onboarding_apps_popular">BELIEBT</string>
     <string name="onboarding_apps_all">ALLE APPS</string>
     <string name="onboarding_apps_search">App suchen…</string>
-    <string name="onboarding_apps_cta">Weiter · %d Apps</string>
+    <plurals name="onboarding_apps_cta">
+        <item quantity="one">Weiter · %1$d App</item>
+        <item quantity="other">Weiter · %1$d Apps</item>
+    </plurals>
     <string name="onboarding_apps_skip">Später wählen</string>
 
     <!-- Onboarding: NFC (Page 5) -->
@@ -514,7 +517,10 @@
     <string name="wizard_recap_name">Name</string>
     <string name="wizard_recap_type">Typ</string>
     <string name="wizard_recap_apps">Apps</string>
-    <string name="wizard_recap_apps_value">%d Apps</string>
+    <plurals name="wizard_recap_apps_value">
+        <item quantity="one">%1$d App</item>
+        <item quantity="other">%1$d Apps</item>
+    </plurals>
     <string name="wizard_recap_duration">Dauer</string>
     <string name="wizard_recap_default">Als Standardprofil festlegen</string>
     <string name="wizard_recap_default_subtitle">Wird vom Startbildschirm gestartet</string>
@@ -524,8 +530,14 @@
     <string name="profile_type_standard_subtitle">Wird mit Ihrem NFC-Tag ein- und ausgeschaltet.</string>
     <string name="profile_type_no_escape_title">Unaufhebbare Sitzung</string>
     <string name="profile_type_no_escape_subtitle">Wählen Sie eine Dauer, starten Sie und bleiben Sie bis zum Ende fokussiert.</string>
-    <string name="profile_apps_count_blocked">%d Apps werden blockiert</string>
-    <string name="profile_apps_count_inaccessible">%d Apps werden unzugänglich</string>
+    <plurals name="profile_apps_count_blocked">
+        <item quantity="one">%1$d App wird blockiert</item>
+        <item quantity="other">%1$d Apps werden blockiert</item>
+    </plurals>
+    <plurals name="profile_apps_count_inaccessible">
+        <item quantity="one">%1$d App wird unzugänglich</item>
+        <item quantity="other">%1$d Apps werden unzugänglich</item>
+    </plurals>
     <string name="profile_default_toggle">Standardprofil</string>
     <string name="profile_default_toggle_subtitle">Wird vom Startbildschirm gestartet</string>
     <string name="profile_default_locked_info">Ein unaufhebbares Profil kann nicht als Standard festgelegt werden.</string>

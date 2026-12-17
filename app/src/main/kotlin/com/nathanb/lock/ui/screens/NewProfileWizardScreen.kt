@@ -55,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -539,7 +540,7 @@ private fun StepApps(
                     WizLabel(appListTitle(selection.mode))
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = stringResource(R.string.wizard_recap_apps_value, snapshot.count { it.value }),
+                        text = snapshot.count { it.value }.let { pluralStringResource(R.plurals.wizard_recap_apps_value, it, it) },
                         fontFamily = SatoshiFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,

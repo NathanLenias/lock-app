@@ -34,6 +34,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -247,7 +248,7 @@ internal fun AppPickerPage(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 OnboardingButton(
-                    text = stringResource(R.string.onboarding_apps_cta, selectedApps.count { it.value }),
+                    text = selectedApps.count { it.value }.let { pluralStringResource(R.plurals.onboarding_apps_cta, it, it) },
                     onClick = onNext,
                 )
                 Spacer(Modifier.height(12.dp))

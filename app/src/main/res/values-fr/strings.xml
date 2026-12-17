@@ -404,7 +404,11 @@
     <string name="onboarding_apps_popular">POPULAIRES</string>
     <string name="onboarding_apps_all">TOUTES LES APPS</string>
     <string name="onboarding_apps_search">Chercher une app…</string>
-    <string name="onboarding_apps_cta">Continuer · %d apps</string>
+    <plurals name="onboarding_apps_cta">
+        <item quantity="one">Continuer · %1$d app</item>
+        <item quantity="other">Continuer · %1$d apps</item>
+        <item quantity="many">Continuer · %1$d apps</item>
+    </plurals>
     <string name="onboarding_apps_skip">Choisir plus tard</string>
 
     <!-- Onboarding: NFC (Page 5) -->
@@ -527,7 +531,11 @@
     <string name="wizard_recap_name">Nom</string>
     <string name="wizard_recap_type">Type</string>
     <string name="wizard_recap_apps">Applications</string>
-    <string name="wizard_recap_apps_value">%d apps</string>
+    <plurals name="wizard_recap_apps_value">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+        <item quantity="many">%1$d apps</item>
+    </plurals>
     <string name="wizard_recap_duration">Durée</string>
     <string name="wizard_recap_default">Définir comme profil par défaut</string>
     <string name="wizard_recap_default_subtitle">Lancé depuis l\'écran d\'accueil</string>
@@ -537,8 +545,16 @@
     <string name="profile_type_standard_subtitle">S\'active et se désactive à l\'aide de votre tag NFC.</string>
     <string name="profile_type_no_escape_title">Session sans échappatoire</string>
     <string name="profile_type_no_escape_subtitle">Choisissez une durée, lancez, et restez concentré jusqu\'au bout.</string>
-    <string name="profile_apps_count_blocked">%d applications seront bloquées</string>
-    <string name="profile_apps_count_inaccessible">%d applications seront inaccessibles</string>
+    <plurals name="profile_apps_count_blocked">
+        <item quantity="one">%1$d application sera bloquée</item>
+        <item quantity="other">%1$d applications seront bloquées</item>
+        <item quantity="many">%1$d applications seront bloquées</item>
+    </plurals>
+    <plurals name="profile_apps_count_inaccessible">
+        <item quantity="one">%1$d application sera inaccessible</item>
+        <item quantity="other">%1$d applications seront inaccessibles</item>
+        <item quantity="many">%1$d applications seront inaccessibles</item>
+    </plurals>
     <string name="profile_default_toggle">Profil par défaut</string>
     <string name="profile_default_toggle_subtitle">Activé depuis l\'écran d\'accueil</string>
     <string name="profile_default_locked_info">Un profil sans échappatoire ne peut pas être défini par défaut.</string>

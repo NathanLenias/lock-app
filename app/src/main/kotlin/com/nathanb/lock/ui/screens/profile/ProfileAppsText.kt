@@ -29,8 +29,8 @@ internal fun Profile.appsSentence(): String {
         listMode == AppListMode.ALLOW && count == 0 -> stringResource(R.string.profile_apps_none_allowed)
         listMode == AppListMode.ALLOW -> pluralStringResource(R.plurals.profile_apps_allowed_rest_blocked, count, count)
         ProfileType.fromValue(type) == ProfileType.NO_ESCAPE ->
-            stringResource(R.string.profile_apps_count_inaccessible, count)
-        else -> stringResource(R.string.profile_apps_count_blocked, count)
+            pluralStringResource(R.plurals.profile_apps_count_inaccessible, count, count)
+        else -> pluralStringResource(R.plurals.profile_apps_count_blocked, count, count)
     }
 }
 

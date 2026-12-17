@@ -372,7 +372,10 @@
     <string name="onboarding_apps_popular">POPÜLER</string>
     <string name="onboarding_apps_all">TÜM UYGULAMALAR</string>
     <string name="onboarding_apps_search">Uygulama ara…</string>
-    <string name="onboarding_apps_cta">Devam · %d uygulama</string>
+    <plurals name="onboarding_apps_cta">
+        <item quantity="one">Devam · %1$d uygulama</item>
+        <item quantity="other">Devam · %1$d uygulama</item>
+    </plurals>
     <string name="onboarding_apps_skip">Daha sonra seç</string>
 
     <!-- Onboarding: NFC (Page 5) -->
@@ -514,7 +517,10 @@
     <string name="wizard_recap_name">Ad</string>
     <string name="wizard_recap_type">Tür</string>
     <string name="wizard_recap_apps">Uygulamalar</string>
-    <string name="wizard_recap_apps_value">%d uygulama</string>
+    <plurals name="wizard_recap_apps_value">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
     <string name="wizard_recap_duration">Süre</string>
     <string name="wizard_recap_default">Varsayılan profil olarak ayarla</string>
     <string name="wizard_recap_default_subtitle">Ana ekrandan başlatılır</string>
@@ -524,8 +530,14 @@
     <string name="profile_type_standard_subtitle">NFC etiketinizle açılır ve kapanır.</string>
     <string name="profile_type_no_escape_title">Kaçışsız oturum</string>
     <string name="profile_type_no_escape_subtitle">Bir süre seçin, başlatın ve sonuna kadar odaklanın.</string>
-    <string name="profile_apps_count_blocked">%d uygulama engellenecek</string>
-    <string name="profile_apps_count_inaccessible">%d uygulamaya erişilemeyecek</string>
+    <plurals name="profile_apps_count_blocked">
+        <item quantity="one">%1$d uygulama engellenecek</item>
+        <item quantity="other">%1$d uygulama engellenecek</item>
+    </plurals>
+    <plurals name="profile_apps_count_inaccessible">
+        <item quantity="one">%1$d uygulamaya erişilemeyecek</item>
+        <item quantity="other">%1$d uygulamaya erişilemeyecek</item>
+    </plurals>
     <string name="profile_default_toggle">Varsayılan profil</string>
     <string name="profile_default_toggle_subtitle">Ana ekrandan başlatılır</string>
     <string name="profile_default_locked_info">Kaçışsız bir profil varsayılan olarak ayarlanamaz.</string>

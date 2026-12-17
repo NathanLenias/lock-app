@@ -358,7 +358,9 @@
     <string name="onboarding_apps_popular">人気</string>
     <string name="onboarding_apps_all">すべてのアプリ</string>
     <string name="onboarding_apps_search">アプリを検索…</string>
-    <string name="onboarding_apps_cta">続行・%d個のアプリ</string>
+    <plurals name="onboarding_apps_cta">
+        <item quantity="other">続行・%1$d個のアプリ</item>
+    </plurals>
     <string name="onboarding_apps_skip">後で選択</string>
 
     <!-- Onboarding: NFC (Page 5) -->
@@ -499,7 +501,9 @@
     <string name="wizard_recap_name">名前</string>
     <string name="wizard_recap_type">種類</string>
     <string name="wizard_recap_apps">アプリ</string>
-    <string name="wizard_recap_apps_value">%d個</string>
+    <plurals name="wizard_recap_apps_value">
+        <item quantity="other">%1$d個</item>
+    </plurals>
     <string name="wizard_recap_duration">時間</string>
     <string name="wizard_recap_default">デフォルトのプロフィールに設定</string>
     <string name="wizard_recap_default_subtitle">ホーム画面から開始されます</string>
@@ -509,8 +513,12 @@
     <string name="profile_type_standard_subtitle">NFC タグでオンとオフを切り替えます。</string>
     <string name="profile_type_no_escape_title">解除不可セッション</string>
     <string name="profile_type_no_escape_subtitle">時間を選んで開始し、終了まで集中を続けます。</string>
-    <string name="profile_apps_count_blocked">%d個のアプリがブロックされます</string>
-    <string name="profile_apps_count_inaccessible">%d個のアプリが使用できなくなります</string>
+    <plurals name="profile_apps_count_blocked">
+        <item quantity="other">%1$d個のアプリがブロックされます</item>
+    </plurals>
+    <plurals name="profile_apps_count_inaccessible">
+        <item quantity="other">%1$d個のアプリが使用できなくなります</item>
+    </plurals>
     <string name="profile_default_toggle">デフォルトのプロフィール</string>
     <string name="profile_default_toggle_subtitle">ホーム画面から開始できます</string>
     <string name="profile_default_locked_info">解除不可のプロフィールはデフォルトに設定できません。</string>
