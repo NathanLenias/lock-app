@@ -10,7 +10,7 @@ Lock turns any NFC tag into a physical switch for your focus: tap it to block yo
   </a>
 </p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-green.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android%2013%2B-brightgreen)
 ![Kotlin](https://img.shields.io/badge/Kotlin-100%25-purple)
 
@@ -117,4 +117,8 @@ Lock is free, without ads or tracking. If it helps you focus, you can [support m
 
 ## License
 
-[MIT](LICENSE)
+Copyright (c) 2026 NathanLenias
+
+Lock is free software under the [GNU General Public License, version 3](LICENSE). You can use, study, share and modify it; if you distribute a modified version, you must publish its source code under the same license.
+
+Versions up to and including 1.6.0 were released under the MIT license and remain available under it.
